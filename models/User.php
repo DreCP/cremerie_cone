@@ -44,4 +44,49 @@ class User extends CRUD{
             return false;
         }
     }
+
+    public function register(array $data){
+
+        try{
+
+            $this->beginTransaction();
+
+            $user_id = $this->insert($data);
+
+            if(!$user_id){
+                $this->rollBack();
+                return false;
+            }
+
+            $sql = "INSERT INTO customer_profiles
+                    (user_id, phone, address, date_of_birth, city_id, postal_code)
+                    VALUES
+                    (:user_id, :phone, :address, :date_of_birth, :city_id, :postal_code)";
+
+            $stmt = $this->prepare($sql);
+
+            $stmt->bindValue(':user_id', $user_id);
+            $stmt->bindValue(':phone', $data['phone']);
+            $stmt->bindValue(':address', $data['address']);
+            $stmt->bindValue(':date_of_birth', $data['date_of_birth']);
+            $stmt->bindValue(':city_id', $data['city_id']);
+            $stmt->bindValue(':postal_code', $data['postal_code']);
+
+            if($stmt->execute()){
+                $this->commit();
+                return true;
+            }else{
+                $this->rollBack();
+                return false;
+            }
+
+        }catch(\PDOException $e){
+
+            if($this->inTransaction()){
+                $this->rollBack();
+            }
+
+            return false;
+        }
+    }
 }

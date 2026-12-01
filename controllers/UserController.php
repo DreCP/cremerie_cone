@@ -1,0 +1,162 @@
+<?php
+namespace App\Controllers;
+
+use App\Models\User;
+use App\Models\City;
+use App\Models\Province;
+use App\Providers\View;
+use App\Providers\Validator;
+
+class UserController {
+
+    public function create(){
+
+        $province = new Province;
+        $provinces = $province->select('name');
+
+        $city = new City;
+        $cities = $city->select('name');
+
+        return View::render('user/create', [
+            'provinces' => $provinces,
+            'cities' => $cities
+        ]);
+    }
+
+    public function store(array $data){
+
+        $fields = [
+            'first_name', 'last_name', 'email',
+            'password', 'password_confirmation',
+            'role', 'date_of_birth', 'phone',
+            'address', 'postal_code', 'province_id',
+            'city_id'
+        ];
+
+        foreach($fields as $field){
+            if(!isset($data[$field]) || !is_string($data[$field])){
+                $data[$field] = '';
+            }
+        }
+
+        $val = new Validator;
+
+        $val->field('first_name', $data['first_name'], 'Prénom')
+            ->required()->min(2)->max(100);
+
+        $val->field('last_name', $data['last_name'], 'Nom')
+            ->required()->min(2)->max(100);
+
+        $val->field('email', $data['email'], 'Courriel')
+            ->required()->max(255)->email()->unique('User');
+
+        $val->field('password', $data['password'], 'Mot de passe')
+            ->required()->min(8)->max(20);
+
+        $val->field('password_confirmation', $data['password_confirmation'], 'Confirmation du mot de passe')
+            ->required();
+
+        $val->field('role', $data['role'], 'Type de compte')
+            ->required();
+
+        $val->field('date_of_birth', $data['date_of_birth'], 'Date de naissance')
+            ->required();
+
+        $val->field('phone', $data['phone'], 'Téléphone')
+            ->required()->max(20);
+
+        $val->field('address', $data['address'], 'Adresse')
+            ->required()->max(255);
+
+        $val->field('postal_code', $data['postal_code'], 'Code postal')
+            ->required()->max(10);
+
+        $val->field('province_id', $data['province_id'], 'Province')
+            ->required()->int();
+
+        $val->field('city_id', $data['city_id'], 'Ville')
+            ->required()->int();
+
+        $errors = $val->getErrors() ?? [];
+
+        // Vérification du type de compte
+
+        if($data['role'] != 'client' && $data['role'] != 'proprietaire'){
+            $errors['role'] = 'Le type de compte est invalide.';
+        }
+
+        // Vérification du mot de passe
+
+        if($data['password'] != $data['password_confirmation']){
+            $errors['password_confirmation'] = 'Les mots de passe ne correspondent pas.';
+        }
+
+        if(!preg_match('/[A-Z]/', $data['password']) ||
+           !preg_match('/[0-9]/', $data['password'])){
+            $errors['password'] = 'Le mot de passe doit contenir une majuscule et un chiffre.';
+        }
+
+        // Vérification de la date de naissance
+
+        $date = explode('-', $data['date_of_birth']);
+
+        if(count($date) != 3 ||
+           !checkdate((int)$date[1], (int)$date[2], (int)$date[0]) ||
+           $data['date_of_birth'] > date('Y-m-d')){
+            $errors['date_of_birth'] = 'La date de naissance est invalide.';
+        }
+
+        // Vérification de la province et de la ville
+
+        $province = new Province;
+        $city = new City;
+
+        if(!isset($errors['province_id'])){
+            if(!$province->selectId($data['province_id'])){
+                $errors['province_id'] = 'La province est invalide.';
+            }
+        }
+
+        if(!isset($errors['city_id'])){
+
+            $selectedCity = $city->selectId($data['city_id']);
+
+            if(!$selectedCity){
+                $errors['city_id'] = 'La ville est invalide.';
+            }elseif($selectedCity['province_id'] != $data['province_id']){
+                $errors['city_id'] = 'La ville ne correspond pas à la province sélectionnée.';
+            }
+        }
+
+        // Création du compte
+
+        if(empty($errors)){
+
+            $user = new User;
+
+            $data['password_hash'] = $user->hashPassword($data['password']);
+
+            if($user->register($data)){
+                return View::redirect('login');
+            }else{
+                $errors['registration'] = 'Impossible de créer le compte.';
+            }
+        }
+
+        // Réaffichage du formulaire en cas d'erreur
+
+        unset($data['password']);
+        unset($data['password_confirmation']);
+        unset($data['password_hash']);
+
+        $provinces = $province->select('name');
+        $cities = $city->select('name');
+
+        return View::render('user/create', [
+            'errors' => $errors,
+            'provinces' => $provinces,
+            'cities' => $cities,
+            'user' => $data
+        ]);
+    }
+}
