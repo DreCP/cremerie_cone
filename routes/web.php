@@ -11,4 +11,6 @@ Route::get('/login', 'AuthController@create');
 Route::post('/login', 'AuthController@store');
 Route::post('/logout', 'AuthController@delete');
 
+Route::get('/account', 'UserController@show');
+
 Route::dispatch();

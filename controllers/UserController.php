@@ -6,6 +6,8 @@ use App\Models\City;
 use App\Models\Province;
 use App\Providers\View;
 use App\Providers\Validator;
+use App\Models\CustomerProfile;
+use App\Providers\Auth;
 
 class UserController {
 
@@ -159,4 +161,42 @@ class UserController {
             'user' => $data
         ]);
     }
+
+    public function show(){
+
+    Auth::session();
+
+    $user = new User;
+    $user = $user->selectId($_SESSION['user_id']);
+
+    if($user){
+
+        $profile = new CustomerProfile;
+        $profile = $profile->unique('user_id', $user['id']);
+
+        if($profile){
+
+            $city = new City;
+            $city = $city->selectId($profile['city_id']);
+
+            $province = new Province;
+            $province = $province->selectId($city['province_id']);
+
+            unset($user['password_hash']);
+
+            return View::render('user/show', [
+                'user' => $user,
+                'profile' => $profile,
+                'city' => $city,
+                'province' => $province
+            ]);
+
+        }else{
+            echo 'Profil introuvable.';
+        }
+
+    }else{
+        echo 'Utilisateur introuvable.';
+    }
+}
 }
