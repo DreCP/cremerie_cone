@@ -141,4 +141,90 @@ class User extends CRUD{
             return false;
         }
     }
+
+    public function deleteAccount($id){
+
+        try{
+
+            $this->beginTransaction();
+
+            $user = $this->selectId($id);
+
+            if(!$user){
+                $this->rollBack();
+                return 'Utilisateur introuvable.';
+            }
+
+            // Vérification des crèmeries
+
+            $sql = "SELECT id FROM shops WHERE owner_id = :id";
+            $stmt = $this->prepare($sql);
+            $stmt->bindValue(':id', $id);
+            $stmt->execute();
+
+            if($stmt->rowCount() > 0){
+                $this->rollBack();
+                return 'Vous devez supprimer toutes vos crèmeries avant de supprimer votre compte.';
+            }
+
+            // Vérification des commandes
+
+            $sql = "SELECT id FROM orders WHERE user_id = :id";
+            $stmt = $this->prepare($sql);
+            $stmt->bindValue(':id', $id);
+            $stmt->execute();
+
+            if($stmt->rowCount() > 0){
+                $this->rollBack();
+                return 'Votre compte contient des commandes et ne peut pas être supprimé.';
+            }
+
+            // Vérification des administrateurs
+
+            if($user['role'] == 'admin'){
+
+                $sql = "SELECT id FROM users WHERE role = 'admin'";
+                $stmt = $this->query($sql);
+
+                if(count($stmt->fetchAll()) <= 1){
+                    $this->rollBack();
+                    return 'Impossible de supprimer le dernier administrateur.';
+                }
+            }
+
+            // Suppression des données associées
+
+            $tables = ['favorites', 'reviews', 'customer_profiles'];
+
+            foreach($tables as $table){
+
+                $sql = "DELETE FROM $table WHERE user_id = :id";
+                $stmt = $this->prepare($sql);
+                $stmt->bindValue(':id', $id);
+
+                if(!$stmt->execute()){
+                    $this->rollBack();
+                    return 'Impossible de supprimer le compte.';
+                }
+            }
+
+            // Suppression du compte
+
+            if($this->delete($id)){
+                $this->commit();
+                return true;
+            }else{
+                $this->rollBack();
+                return 'Impossible de supprimer le compte.';
+            }
+
+        }catch(\PDOException $e){
+
+            if($this->inTransaction()){
+                $this->rollBack();
+            }
+
+            return 'Impossible de supprimer le compte.';
+        }
+    }
 }

@@ -18,4 +18,7 @@ Route::post('/account/edit', 'UserController@update');
 Route::get('/account/password', 'UserController@editPassword');
 Route::post('/account/password', 'UserController@updatePassword');
 
+Route::get('/account/delete', 'UserController@confirmDelete');
+Route::post('/account/delete', 'UserController@delete');
+
 Route::dispatch();

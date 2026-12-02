@@ -468,4 +468,55 @@ class UserController {
             'errors' => $errors
         ]);
     }
+
+    public function confirmDelete(){
+
+        Auth::session();
+
+        return View::render('user/delete');
+    }
+
+        public function delete(array $data){
+
+        Auth::session();
+
+        $id = $_SESSION['user_id'];
+
+        $user = new User;
+        $currentUser = $user->selectId($id);
+
+        if(!$currentUser){
+            echo 'Utilisateur introuvable.';
+            return;
+        }
+
+        if(!isset($data['password']) ||
+        !is_string($data['password']) ||
+        !password_verify($data['password'], $currentUser['password_hash'])){
+
+            $errors['password'] = 'Le mot de passe est incorrect.';
+
+            return View::render('user/delete', [
+                'errors' => $errors
+            ]);
+        }
+
+        $delete = $user->deleteAccount($id);
+
+        if($delete === true){
+
+            $_SESSION = [];
+            session_destroy();
+
+            return View::redirect('');
+
+        }else{
+
+            $errors['message'] = $delete;
+
+            return View::render('user/delete', [
+                'errors' => $errors
+            ]);
+        }
+    }
 }
