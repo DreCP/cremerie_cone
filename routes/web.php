@@ -11,4 +11,14 @@ Route::get('/login', 'AuthController@create');
 Route::post('/login', 'AuthController@store');
 Route::post('/logout', 'AuthController@delete');
 
+Route::get('/account', 'UserController@show');
+Route::get('/account/edit', 'UserController@edit');
+Route::post('/account/edit', 'UserController@update');
+
+Route::get('/account/password', 'UserController@editPassword');
+Route::post('/account/password', 'UserController@updatePassword');
+
+Route::get('/account/delete', 'UserController@confirmDelete');
+Route::post('/account/delete', 'UserController@delete');
+
 Route::dispatch();
