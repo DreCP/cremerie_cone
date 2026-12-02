@@ -6,10 +6,6 @@
       method="post"
       action="{{base}}/account/password">
 
-    <input type="hidden"
-           name="token"
-           value="{{session.password_token}}">
-
   {% if errors is defined %}
 
     <p class="shop-form__error shop-form__error--summary">

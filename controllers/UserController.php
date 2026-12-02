@@ -230,10 +230,6 @@ class UserController {
                 $user['city_id'] = $profile['city_id'];
                 $user['province_id'] = $selectedCity['province_id'];
 
-                if(!isset($_SESSION['profile_token'])){
-                    $_SESSION['profile_token'] = bin2hex(random_bytes(32));
-                }
-
                 return View::render('user/edit', [
                     'user' => $user,
                     'cities' => $cities,
@@ -252,16 +248,6 @@ class UserController {
     public function update(array $data){
 
         Auth::session();
-
-        if(!isset($_SESSION['profile_token']) ||
-        !isset($data['token']) ||
-        !is_string($data['token']) ||
-        !hash_equals($_SESSION['profile_token'], $data['token'])){
-
-            http_response_code(403);
-            echo 'Requête invalide.';
-            return;
-        }
 
         $id = $_SESSION['user_id'];
 
@@ -371,8 +357,6 @@ class UserController {
 
                 $_SESSION['user_name'] = $data['first_name'];
 
-                unset($_SESSION['profile_token']);
-
                 return View::redirect('account');
 
             }else{
@@ -399,26 +383,12 @@ class UserController {
 
         Auth::session();
 
-        if(!isset($_SESSION['password_token'])){
-            $_SESSION['password_token'] = bin2hex(random_bytes(32));
-        }
-
         return View::render('user/password');
     }
 
     public function updatePassword(array $data){
 
         Auth::session();
-
-        if(!isset($_SESSION['password_token']) ||
-        !isset($data['token']) ||
-        !is_string($data['token']) ||
-        !hash_equals($_SESSION['password_token'], $data['token'])){
-
-            http_response_code(403);
-            echo 'Requête invalide.';
-            return;
-        }
 
         $fields = [
             'old_password',
@@ -486,8 +456,6 @@ class UserController {
             if($user->update($password, $id)){
 
                 session_regenerate_id(true);
-
-                unset($_SESSION['password_token']);
 
                 return View::redirect('account');
 

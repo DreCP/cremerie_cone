@@ -6,8 +6,6 @@
       method="post"
       action="{{base}}/account/edit">
 
-  <input type="hidden" name="token" value="{{session.profile_token}}">
-
   {% if errors is defined %}
       <p class="shop-form__error shop-form__error--summary">
           Le formulaire contient des erreurs.
