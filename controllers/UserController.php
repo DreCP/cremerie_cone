@@ -394,4 +394,110 @@ class UserController {
             'cities' => $cities
         ]);
     }
+
+    public function editPassword(){
+
+        Auth::session();
+
+        if(!isset($_SESSION['password_token'])){
+            $_SESSION['password_token'] = bin2hex(random_bytes(32));
+        }
+
+        return View::render('user/password');
+    }
+
+    public function updatePassword(array $data){
+
+        Auth::session();
+
+        if(!isset($_SESSION['password_token']) ||
+        !isset($data['token']) ||
+        !is_string($data['token']) ||
+        !hash_equals($_SESSION['password_token'], $data['token'])){
+
+            http_response_code(403);
+            echo 'Requête invalide.';
+            return;
+        }
+
+        $fields = [
+            'old_password',
+            'new_password',
+            'password_confirmation'
+        ];
+
+        foreach($fields as $field){
+            if(!isset($data[$field]) || !is_string($data[$field])){
+                $data[$field] = '';
+            }
+        }
+
+        $id = $_SESSION['user_id'];
+
+        $user = new User;
+        $currentUser = $user->selectId($id);
+
+        if(!$currentUser){
+            echo 'Utilisateur introuvable.';
+            return;
+        }
+
+        $val = new Validator;
+
+        $val->field('old_password', $data['old_password'], 'Mot de passe actuel')
+            ->required();
+
+        $val->field('new_password', $data['new_password'], 'Nouveau mot de passe')
+            ->required()->min(8)->max(20);
+
+        $val->field('password_confirmation', $data['password_confirmation'], 'Confirmation du mot de passe')
+            ->required();
+
+        $errors = $val->getErrors() ?? [];
+
+        // Vérification du mot de passe actuel
+
+        if(!password_verify($data['old_password'], $currentUser['password_hash'])){
+            $errors['old_password'] = 'Le mot de passe actuel est incorrect.';
+        }
+
+        // Vérification du nouveau mot de passe
+
+        if(!preg_match('/[A-Z]/', $data['new_password']) ||
+        !preg_match('/[0-9]/', $data['new_password'])){
+
+            $errors['new_password'] = 'Le mot de passe doit contenir une majuscule et un chiffre.';
+        }
+
+        // Confirmation du mot de passe
+
+        if($data['new_password'] != $data['password_confirmation']){
+            $errors['password_confirmation'] = 'Les mots de passe ne correspondent pas.';
+        }
+
+        // Modification du mot de passe
+
+        if(empty($errors)){
+
+            $password = [
+                'password_hash' => $user->hashPassword($data['new_password'])
+            ];
+
+            if($user->update($password, $id)){
+
+                session_regenerate_id(true);
+
+                unset($_SESSION['password_token']);
+
+                return View::redirect('account');
+
+            }else{
+                $errors['update'] = 'Impossible de modifier le mot de passe.';
+            }
+        }
+
+        return View::render('user/password', [
+            'errors' => $errors
+        ]);
+    }
 }
