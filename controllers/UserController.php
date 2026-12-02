@@ -164,39 +164,234 @@ class UserController {
 
     public function show(){
 
-    Auth::session();
+        Auth::session();
 
-    $user = new User;
-    $user = $user->selectId($_SESSION['user_id']);
+        $user = new User;
+        $user = $user->selectId($_SESSION['user_id']);
 
-    if($user){
+        if($user){
 
-        $profile = new CustomerProfile;
-        $profile = $profile->unique('user_id', $user['id']);
+            $profile = new CustomerProfile;
+            $profile = $profile->unique('user_id', $user['id']);
 
-        if($profile){
+            if($profile){
 
-            $city = new City;
-            $city = $city->selectId($profile['city_id']);
+                $city = new City;
+                $city = $city->selectId($profile['city_id']);
 
-            $province = new Province;
-            $province = $province->selectId($city['province_id']);
+                $province = new Province;
+                $province = $province->selectId($city['province_id']);
 
-            unset($user['password_hash']);
+                unset($user['password_hash']);
 
-            return View::render('user/show', [
-                'user' => $user,
-                'profile' => $profile,
-                'city' => $city,
-                'province' => $province
-            ]);
+                return View::render('user/show', [
+                    'user' => $user,
+                    'profile' => $profile,
+                    'city' => $city,
+                    'province' => $province
+                ]);
+
+            }else{
+                echo 'Profil introuvable.';
+            }
 
         }else{
-            echo 'Profil introuvable.';
+            echo 'Utilisateur introuvable.';
+        }
+    }
+
+    public function edit(){
+
+        Auth::session();
+
+        $user = new User;
+        $user = $user->selectId($_SESSION['user_id']);
+
+        if($user){
+
+            $profile = new CustomerProfile;
+            $profile = $profile->unique('user_id', $user['id']);
+
+            if($profile){
+
+                $city = new City;
+                $selectedCity = $city->selectId($profile['city_id']);
+                $cities = $city->select('name');
+
+                $province = new Province;
+                $provinces = $province->select('name');
+
+                unset($user['password_hash']);
+
+                $user['phone'] = $profile['phone'];
+                $user['address'] = $profile['address'];
+                $user['date_of_birth'] = $profile['date_of_birth'];
+                $user['postal_code'] = $profile['postal_code'];
+                $user['city_id'] = $profile['city_id'];
+                $user['province_id'] = $selectedCity['province_id'];
+
+                if(!isset($_SESSION['profile_token'])){
+                    $_SESSION['profile_token'] = bin2hex(random_bytes(32));
+                }
+
+                return View::render('user/edit', [
+                    'user' => $user,
+                    'cities' => $cities,
+                    'provinces' => $provinces
+                ]);
+
+            }else{
+                echo 'Profil introuvable.';
+            }
+
+        }else{
+            echo 'Utilisateur introuvable.';
+        }
+    }
+
+    public function update(array $data){
+
+        Auth::session();
+
+        if(!isset($_SESSION['profile_token']) ||
+        !isset($data['token']) ||
+        !is_string($data['token']) ||
+        !hash_equals($_SESSION['profile_token'], $data['token'])){
+
+            http_response_code(403);
+            echo 'Requête invalide.';
+            return;
         }
 
-    }else{
-        echo 'Utilisateur introuvable.';
+        $id = $_SESSION['user_id'];
+
+        $user = new User;
+        $currentUser = $user->selectId($id);
+
+        $profile = new CustomerProfile;
+        $currentProfile = $profile->unique('user_id', $id);
+
+        if(!$currentUser || !$currentProfile){
+            echo 'Profil introuvable.';
+            return;
+        }
+
+        $fields = [
+            'first_name', 'last_name', 'email',
+            'date_of_birth', 'phone', 'address',
+            'postal_code', 'province_id', 'city_id'
+        ];
+
+        foreach($fields as $field){
+            if(!isset($data[$field]) || !is_string($data[$field])){
+                $data[$field] = '';
+            }
+
+            $data[$field] = trim($data[$field]);
+        }
+
+        $val = new Validator;
+
+        $val->field('first_name', $data['first_name'], 'Prénom')
+            ->required()->min(2)->max(100);
+
+        $val->field('last_name', $data['last_name'], 'Nom')
+            ->required()->min(2)->max(100);
+
+        $val->field('email', $data['email'], 'Courriel')
+            ->required()->max(255)->email();
+
+        $val->field('date_of_birth', $data['date_of_birth'], 'Date de naissance')
+            ->required();
+
+        $val->field('phone', $data['phone'], 'Téléphone')
+            ->required()->max(20);
+
+        $val->field('address', $data['address'], 'Adresse')
+            ->required()->max(255);
+
+        $val->field('postal_code', $data['postal_code'], 'Code postal')
+            ->required()->max(10);
+
+        $val->field('province_id', $data['province_id'], 'Province')
+            ->required()->int();
+
+        $val->field('city_id', $data['city_id'], 'Ville')
+            ->required()->int();
+
+        $errors = $val->getErrors() ?? [];
+
+        // Vérification du courriel
+
+        $existingUser = $user->unique('email', $data['email']);
+
+        if($existingUser && $existingUser['id'] != $id){
+            $errors['email'] = 'Ce courriel est déjà utilisé.';
+        }
+
+        // Vérification de la date de naissance
+
+        $date = explode('-', $data['date_of_birth']);
+
+        if(!preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['date_of_birth']) ||
+        count($date) != 3 ||
+        !checkdate((int)$date[1], (int)$date[2], (int)$date[0]) ||
+        $data['date_of_birth'] > date('Y-m-d')){
+
+            $errors['date_of_birth'] = 'La date de naissance est invalide.';
+        }
+
+        // Vérification de la province et de la ville
+
+        $province = new Province;
+        $city = new City;
+
+        if(!isset($errors['province_id'])){
+            if(!$province->selectId($data['province_id'])){
+                $errors['province_id'] = 'La province est invalide.';
+            }
+        }
+
+        if(!isset($errors['city_id'])){
+
+            $selectedCity = $city->selectId($data['city_id']);
+
+            if(!$selectedCity){
+                $errors['city_id'] = 'La ville est invalide.';
+            }elseif($selectedCity['province_id'] != $data['province_id']){
+                $errors['city_id'] = 'La ville ne correspond pas à la province sélectionnée.';
+            }
+        }
+
+        // Modification du profil
+
+        if(empty($errors)){
+
+            if($user->updateProfile($data, $id)){
+
+                $_SESSION['user_name'] = $data['first_name'];
+
+                unset($_SESSION['profile_token']);
+
+                return View::redirect('account');
+
+            }else{
+                $errors['update'] = 'Impossible de modifier le profil.';
+            }
+        }
+
+        // Réaffichage du formulaire en cas d'erreur
+
+        $provinces = $province->select('name');
+        $cities = $city->select('name');
+
+        $formData = array_intersect_key($data, array_fill_keys($fields, ''));
+
+        return View::render('user/edit', [
+            'errors' => $errors,
+            'user' => $formData,
+            'provinces' => $provinces,
+            'cities' => $cities
+        ]);
     }
-}
 }

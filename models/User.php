@@ -89,4 +89,56 @@ class User extends CRUD{
             return false;
         }
     }
+
+    public function updateProfile(array $data, $id){
+
+        try{
+
+            $this->beginTransaction();
+
+            $userData = [
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'email' => $data['email']
+            ];
+
+            if(!$this->update($userData, $id)){
+                $this->rollBack();
+                return false;
+            }
+
+            $sql = "UPDATE customer_profiles SET
+                    phone = :phone,
+                    address = :address,
+                    date_of_birth = :date_of_birth,
+                    city_id = :city_id,
+                    postal_code = :postal_code
+                    WHERE user_id = :user_id";
+
+            $stmt = $this->prepare($sql);
+
+            $stmt->bindValue(':phone', $data['phone']);
+            $stmt->bindValue(':address', $data['address']);
+            $stmt->bindValue(':date_of_birth', $data['date_of_birth']);
+            $stmt->bindValue(':city_id', $data['city_id']);
+            $stmt->bindValue(':postal_code', $data['postal_code']);
+            $stmt->bindValue(':user_id', $id);
+
+            if($stmt->execute()){
+                $this->commit();
+                return true;
+            }else{
+                $this->rollBack();
+                return false;
+            }
+
+        }catch(\PDOException $e){
+
+            if($this->inTransaction()){
+                $this->rollBack();
+            }
+
+            return false;
+        }
+    }
 }
