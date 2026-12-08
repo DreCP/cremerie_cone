@@ -27,7 +27,7 @@ class User extends CRUD{
 
         $user = $this->unique('email', $email);
 
-        if($user){
+        if($user && $user['is_active'] == 1){
             if(password_verify($password, $user['password_hash'])){
                 session_regenerate_id();
 
@@ -150,46 +150,52 @@ class User extends CRUD{
 
             $user = $this->selectId($id);
 
-            if(!$user){
+            if(!$user || $user['is_active'] == 0){
                 $this->rollBack();
                 return 'Utilisateur introuvable.';
-            }
-
-            // Vérification des crèmeries
-
-            $sql = "SELECT id FROM shops WHERE owner_id = :id";
-            $stmt = $this->prepare($sql);
-            $stmt->bindValue(':id', $id);
-            $stmt->execute();
-
-            if($stmt->rowCount() > 0){
-                $this->rollBack();
-                return 'Vous devez supprimer toutes vos crèmeries avant de supprimer votre compte.';
-            }
-
-            // Vérification des commandes
-
-            $sql = "SELECT id FROM orders WHERE user_id = :id";
-            $stmt = $this->prepare($sql);
-            $stmt->bindValue(':id', $id);
-            $stmt->execute();
-
-            if($stmt->rowCount() > 0){
-                $this->rollBack();
-                return 'Votre compte contient des commandes et ne peut pas être supprimé.';
             }
 
             // Vérification des administrateurs
 
             if($user['role'] == 'admin'){
 
-                $sql = "SELECT id FROM users WHERE role = 'admin'";
+                $sql = "SELECT id FROM users
+                        WHERE role = 'admin' AND is_active = 1";
+
                 $stmt = $this->query($sql);
 
                 if(count($stmt->fetchAll()) <= 1){
                     $this->rollBack();
                     return 'Impossible de supprimer le dernier administrateur.';
                 }
+            }
+
+            // Désactivation des produits
+
+            $sql = "UPDATE products SET is_active = 0
+                    WHERE shop_id IN (
+                        SELECT id FROM shops WHERE owner_id = :id
+                    )";
+
+            $stmt = $this->prepare($sql);
+            $stmt->bindValue(':id', $id);
+
+            if(!$stmt->execute()){
+                $this->rollBack();
+                return 'Impossible de désactiver les produits.';
+            }
+
+            // Désactivation des crèmeries
+
+            $sql = "UPDATE shops SET is_active = 0
+                    WHERE owner_id = :id";
+
+            $stmt = $this->prepare($sql);
+            $stmt->bindValue(':id', $id);
+
+            if(!$stmt->execute()){
+                $this->rollBack();
+                return 'Impossible de désactiver les crèmeries.';
             }
 
             // Suppression des données associées
@@ -199,6 +205,7 @@ class User extends CRUD{
             foreach($tables as $table){
 
                 $sql = "DELETE FROM $table WHERE user_id = :id";
+
                 $stmt = $this->prepare($sql);
                 $stmt->bindValue(':id', $id);
 
@@ -208,9 +215,21 @@ class User extends CRUD{
                 }
             }
 
-            // Suppression du compte
+            // Désactivation et anonymisation du compte
 
-            if($this->delete($id)){
+            $sql = "UPDATE users SET
+                    is_active = 0,
+                    first_name = 'Compte',
+                    last_name = 'supprimé',
+                    email = :email,
+                    password_hash = ''
+                    WHERE id = :id";
+
+            $stmt = $this->prepare($sql);
+            $stmt->bindValue(':email', 'deleted_'.$id);
+            $stmt->bindValue(':id', $id);
+
+            if($stmt->execute()){
                 $this->commit();
                 return true;
             }else{
