@@ -24,16 +24,24 @@
 
                 <figure class="card__figure">
 
-                  <img class="card__image"
+                  <a href="{{base}}/shops/show?id={{shop.id}}">
+
+                    <img class="card__image"
                         src="{{asset}}/{{shop.image_url}}"
                         alt="{{shop.name}}">
+
+                  </a>
 
                 </figure>
 
               {% endif %}
 
               <h2 class="card__title">
-                {{shop.name}}
+
+                <a href="{{base}}/shops/show?id={{shop.id}}">
+                  {{shop.name}}
+                </a>
+
               </h2>
 
               <p class="card__address">

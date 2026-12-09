@@ -219,4 +219,295 @@ class ShopController{
       'shops' => $shops
     ]);
   }
+
+  public function edit($data = []){
+
+    Auth::session();
+
+    if($_SESSION['user_privilege'] != 'proprietaire' &&
+       $_SESSION['user_privilege'] != 'admin'){
+
+        return View::redirect('');
+    }
+
+    if(!isset($data['id'])){
+        return View::redirect('shops/owned');
+    }
+
+    $shop = new Shop;
+    $currentShop = $shop->selectId($data['id']);
+
+    if(!$currentShop || $currentShop['is_active'] == 0){
+      return View::redirect('shops/owned');
+    }
+
+    // Vérification du propriétaire
+
+    if($currentShop['owner_id'] != $_SESSION['user_id'] &&
+       $_SESSION['user_privilege'] != 'admin'){
+
+        return View::redirect('shops/owned');
+    }
+
+    // Récupération des provinces et des villes
+
+    $province = new Province;
+    $provinces = $province->select('name');
+
+    $city = new City;
+    $cities = $city->select('name');
+
+    $selectedCity = $city->selectId($currentShop['city_id']);
+
+    $currentShop['province_id'] = $selectedCity['province_id'];
+
+    // Récupération des images
+
+    $images = $shop->selectImages($currentShop['id']);
+
+    foreach($images as $image){
+
+      $field = 'image'.$image['position'].'_url';
+
+      $currentShop[$field] = $image['image_url'];
+    }
+
+    return View::render('shop/edit', [
+        'shop' => $currentShop,
+        'provinces' => $provinces,
+        'cities' => $cities
+    ]);
+  }
+
+  public function show($data = []){
+
+    if(!isset($data['id']) || !is_scalar($data['id'])){
+        return View::redirect('');
+    }
+
+    $shop = new Shop;
+    $currentShop = $shop->selectId($data['id']);
+
+    if(!$currentShop || $currentShop['is_active'] == 0){
+        return View::redirect('');
+    }
+
+    $city = new City;
+    $currentCity = $city->selectId($currentShop['city_id']);
+
+    $province = new Province;
+    $currentProvince = $province->selectId($currentCity['province_id']);
+
+    $images = $shop->selectImages($currentShop['id']);
+
+    return View::render('shop/show', [
+        'shop' => $currentShop,
+        'city' => $currentCity,
+        'province' => $currentProvince,
+        'images' => $images
+    ]);
+  }
+
+  public function update(array $data, $get = []){
+
+    Auth::session();
+
+    if($_SESSION['user_privilege'] != 'proprietaire' &&
+       $_SESSION['user_privilege'] != 'admin'){
+
+        return View::redirect('');
+    }
+
+    if(!isset($get['id']) || !is_scalar($get['id'])){
+        return View::redirect('');
+    }
+
+    $shop = new Shop;
+    $currentShop = $shop->selectId($get['id']);
+
+    if(!$currentShop || $currentShop['is_active'] == 0){
+        return View::redirect('');
+    }
+
+    // Vérification du propriétaire
+
+    if($currentShop['owner_id'] != $_SESSION['user_id'] &&
+       $_SESSION['user_privilege'] != 'admin'){
+
+        return View::redirect('');
+    }
+
+    // Récupération des champs autorisés
+
+    $fields = [
+        'name', 'description', 'address',
+        'postal_code', 'province_id', 'city_id'
+    ];
+
+    $form = [];
+
+    foreach($fields as $field){
+
+        if(isset($data[$field]) && is_string($data[$field])){
+            $form[$field] = trim($data[$field]);
+        }else{
+            $form[$field] = '';
+        }
+    }
+
+    $data = $form;
+
+    // Validation
+
+    $val = new Validator;
+
+    $val->field('name', $data['name'], 'Nom')
+        ->required()->min(2)->max(150);
+
+    $val->field('description', $data['description'], 'Description')
+        ->max(65535);
+
+    $val->field('address', $data['address'], 'Adresse')
+        ->required()->max(255);
+
+    $val->field('postal_code', $data['postal_code'], 'Code postal')
+        ->required()->max(10);
+
+    $val->field('province_id', $data['province_id'], 'Province')
+        ->required()->int();
+
+    $val->field('city_id', $data['city_id'], 'Ville')
+        ->required()->int();
+
+    $errors = $val->getErrors() ?? [];
+
+    // Vérification de la province et de la ville
+
+    $province = new Province;
+    $city = new City;
+
+    if(!isset($errors['province_id'])){
+
+        if(!$province->selectId($data['province_id'])){
+            $errors['province_id'] = 'La province est invalide.';
+        }
+    }
+
+    if(!isset($errors['city_id'])){
+
+        $selectedCity = $city->selectId($data['city_id']);
+
+        if(!$selectedCity){
+
+            $errors['city_id'] = 'La ville est invalide.';
+
+        }elseif($selectedCity['province_id'] != $data['province_id']){
+
+            $errors['city_id'] = 'La ville ne correspond pas à la province sélectionnée.';
+        }
+    }
+
+    // Téléversement des nouvelles images
+
+    if(empty($errors)){
+
+      $uploadedImages = [];
+
+      $folder = __DIR__.'/../public/images/shops/';
+
+      $formats = [
+          'image/jpeg' => 'jpg',
+          'image/png' => 'png',
+          'image/webp' => 'webp'
+      ];
+
+      for($i = 1; $i <= 3; $i++){
+
+          $data['image'.$i.'_url'] = '';
+
+          $file = $_FILES['image'.$i] ?? null;
+
+          if(!$file || $file['error'] == UPLOAD_ERR_NO_FILE){
+              continue;
+          }
+
+          if($file['error'] !== UPLOAD_ERR_OK){
+
+              $errors['image'.$i] = 'Impossible de télécharger l’image.';
+              break;
+          }
+
+          if($file['size'] > 2 * 1024 * 1024){
+
+              $errors['image'.$i] = 'L’image ne doit pas dépasser 2 Mo.';
+              break;
+          }
+
+          $finfo = new \finfo(FILEINFO_MIME_TYPE);
+          $type = $finfo->file($file['tmp_name']);
+
+          if(!isset($formats[$type])){
+
+              $errors['image'.$i] = 'Le format de l’image est invalide.';
+              break;
+          }
+
+          $name = bin2hex(random_bytes(16)).'.'.$formats[$type];
+
+          if(move_uploaded_file($file['tmp_name'], $folder.$name)){
+
+              $data['image'.$i.'_url'] = 'images/shops/'.$name;
+              $uploadedImages[] = $folder.$name;
+
+          }else{
+
+              $errors['image'.$i] = 'Impossible d’enregistrer l’image.';
+              break;
+          }
+      }
+
+      // Modification de la crèmerie
+
+      if(empty($errors)){
+
+        if($shop->updateShop($data, $currentShop['id'])){
+
+            return View::redirect('shops/show?id='.$currentShop['id']);
+
+        }else{
+
+            $errors['update'] = 'Impossible de modifier la crèmerie.';
+        }
+      }
+
+      // Suppression des nouveaux fichiers en cas d'erreur
+
+      foreach($uploadedImages as $image){
+          unlink($image);
+      }
+    }
+
+    // Réaffichage du formulaire en cas d'erreur
+
+    $data['id'] = $currentShop['id'];
+
+    for($i = 1; $i <= 3; $i++){
+      $data['image'.$i.'_url'] = '';
+    }
+
+    $images = $shop->selectImages($currentShop['id']);
+
+    foreach($images as $image){
+
+      $field = 'image'.$image['position'].'_url';
+      $data[$field] = $image['image_url'];
+    }
+
+    return View::render('shop/edit', [
+        'errors' => $errors,
+        'shop' => $data,
+        'provinces' => $province->select('name'),
+        'cities' => $city->select('name')
+    ]);
+  }
 }

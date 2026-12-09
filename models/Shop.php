@@ -87,4 +87,76 @@ class Shop extends CRUD{
 
     return $stmt->fetchAll();
   }
+
+  public function selectImages($shopId){
+
+    $sql = "SELECT * FROM shop_images
+            WHERE shop_id = :shop_id
+            ORDER BY position ASC";
+
+    $stmt = $this->prepare($sql);
+    $stmt->bindValue(':shop_id', $shopId);
+    $stmt->execute();
+
+    return $stmt->fetchAll();
+  }
+
+  public function updateShop(array $data, $id){
+
+    try{
+
+      $this->beginTransaction();
+
+      if(!$this->update($data, $id)){
+          $this->rollBack();
+          return false;
+      }
+
+      for($i = 1; $i <= 3; $i++){
+
+        $image = $data['image'.$i.'_url'];
+
+        if(!empty($image)){
+
+          // Suppression de l'ancienne référence
+
+          $sql = "DELETE FROM shop_images
+                  WHERE shop_id = :shop_id
+                  AND position = :position";
+
+          $stmt = $this->prepare($sql);
+          $stmt->bindValue(':shop_id', $id);
+          $stmt->bindValue(':position', $i);
+          $stmt->execute();
+
+          // Enregistrement de la nouvelle image
+
+          $sql = "INSERT INTO shop_images
+                  (shop_id, image_url, position)
+                  VALUES (:shop_id, :image_url, :position)";
+
+          $stmt = $this->prepare($sql);
+          $stmt->bindValue(':shop_id', $id);
+          $stmt->bindValue(':image_url', $image);
+          $stmt->bindValue(':position', $i);
+
+          if(!$stmt->execute()){
+              $this->rollBack();
+              return false;
+          }
+        }
+      }
+
+      $this->commit();
+      return true;
+
+    }catch(\PDOException $e){
+
+      if($this->inTransaction()){
+        $this->rollBack();
+      }
+
+      return false;
+    }
+  }
 }
