@@ -7,6 +7,7 @@ use App\Models\Province;
 use App\Providers\View;
 use App\Providers\Validator;
 use App\Providers\Auth;
+use App\Models\User;
 
 class ShopController{
 
@@ -279,7 +280,7 @@ class ShopController{
     ]);
   }
 
-  public function show($data = []){
+  public function show($data = [], $error = null){
 
     if(!isset($data['id']) || !is_scalar($data['id'])){
         return View::redirect('');
@@ -301,10 +302,11 @@ class ShopController{
     $images = $shop->selectImages($currentShop['id']);
 
     return View::render('shop/show', [
-        'shop' => $currentShop,
-        'city' => $currentCity,
-        'province' => $currentProvince,
-        'images' => $images
+      'shop' => $currentShop,
+      'city' => $currentCity,
+      'province' => $currentProvince,
+      'images' => $images,
+      'error' => $error
     ]);
   }
 
@@ -508,6 +510,89 @@ class ShopController{
         'shop' => $data,
         'provinces' => $province->select('name'),
         'cities' => $city->select('name')
+    ]);
+  }
+
+  public function delete(array $data, $get = []){
+
+    Auth::session();
+
+    if(!isset($get['id']) || !is_scalar($get['id'])){
+        return View::redirect('');
+    }
+
+    $shop = new Shop;
+    $currentShop = $shop->selectId($get['id']);
+
+    if(!$currentShop || $currentShop['is_active'] == 0){
+        return View::redirect('');
+    }
+
+    // Vérification du propriétaire
+
+    if($_SESSION['user_privilege'] != 'proprietaire' ||
+       $currentShop['owner_id'] != $_SESSION['user_id']){
+
+        return View::redirect('');
+    }
+
+    // Vérification du mot de passe
+
+    $user = new User;
+    $currentUser = $user->selectId($_SESSION['user_id']);
+
+    if(!isset($data['password']) ||
+       !is_string($data['password']) ||
+       !password_verify($data['password'], $currentUser['password_hash'])){
+
+      $errors['password'] = 'Le mot de passe est incorrect.';
+
+      return View::render('shop/delete', [
+          'shop' => $currentShop,
+          'errors' => $errors
+      ]);
+    }
+
+    // Désactivation de la crèmerie
+
+    if($shop->deactivateShop($currentShop['id'])){
+
+      return View::redirect('shops/owned');
+
+    }else{
+
+      $errors['message'] = 'Impossible de supprimer la crèmerie.';
+
+      return View::render('shop/delete', [
+          'shop' => $currentShop,
+          'errors' => $errors
+      ]);
+    }
+  }
+
+  public function confirmDelete($data = []){
+
+    Auth::session();
+
+    if(!isset($data['id']) || !is_scalar($data['id'])){
+        return View::redirect('');
+    }
+
+    $shop = new Shop;
+    $currentShop = $shop->selectId($data['id']);
+
+    if(!$currentShop || $currentShop['is_active'] == 0){
+        return View::redirect('');
+    }
+
+    if($_SESSION['user_privilege'] != 'proprietaire' ||
+       $currentShop['owner_id'] != $_SESSION['user_id']){
+
+        return View::redirect('');
+    }
+
+    return View::render('shop/delete', [
+        'shop' => $currentShop
     ]);
   }
 }

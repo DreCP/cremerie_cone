@@ -159,4 +159,43 @@ class Shop extends CRUD{
       return false;
     }
   }
+
+  public function deactivateShop($id){
+
+    try{
+
+      $this->beginTransaction();
+
+      // Désactivation de la crèmerie
+
+      if(!$this->update(['is_active' => 0], $id)){
+          $this->rollBack();
+          return false;
+      }
+
+      // Désactivation des produits
+
+      $sql = "UPDATE products SET is_active = 0
+              WHERE shop_id = :shop_id";
+
+      $stmt = $this->prepare($sql);
+      $stmt->bindValue(':shop_id', $id);
+
+      if(!$stmt->execute()){
+          $this->rollBack();
+          return false;
+      }
+
+      $this->commit();
+      return true;
+
+    }catch(\PDOException $e){
+
+      if($this->inTransaction()){
+        $this->rollBack();
+      }
+
+      return false;
+    }
+  }
 }

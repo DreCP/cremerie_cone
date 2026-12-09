@@ -36,16 +36,20 @@
           and session.user_privilege == 'proprietaire'
           and session.user_id == shop.owner_id %}
 
-          <a class="button-blue"
+        <a class="button-blue"
             href="{{base}}/shops/edit?id={{shop.id}}">
-            Modifier la crèmerie
-          </a>
+          Modifier la crèmerie
+        </a>
 
       {% endif %}
 
     </div>
 
   </header>
+
+  {% if error %}
+    <p class="shop-form__error">{{error}}</p>
+  {% endif %}
 
   {% if shop.description %}
 
@@ -90,5 +94,20 @@
   {% endif %}
 
 </article>
+
+{% if not guest
+    and session.user_privilege == 'proprietaire'
+    and session.user_id == shop.owner_id %}
+
+  <div class="shops-page shop-delete-action">
+
+    <a class="button-red"
+        href="{{base}}/shops/delete?id={{shop.id}}">
+      Supprimer la crèmerie
+    </a>
+
+  </div>
+
+{% endif %}
 
 {{ include('layouts/footer.php') }}
