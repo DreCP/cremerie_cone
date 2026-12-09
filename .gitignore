@@ -1,1 +1,4 @@
 /vendor/
+
+public/images/shops/*
+!public/images/shops/.gitkeep

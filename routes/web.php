@@ -21,4 +21,13 @@ Route::post('/account/password', 'UserController@updatePassword');
 Route::get('/account/delete', 'UserController@confirmDelete');
 Route::post('/account/delete', 'UserController@delete');
 
+Route::get('/shops/create', 'ShopController@create');
+Route::post('/shops/create', 'ShopController@store');
+
+Route::get('/shops/owned', 'ShopController@owned');
+Route::get('/shops/show', 'ShopController@show');
+
+Route::get('/shops/edit', 'ShopController@edit');
+Route::post('/shops/edit', 'ShopController@update');
+
 Route::dispatch();
