@@ -8,6 +8,7 @@ use App\Providers\View;
 use App\Providers\Validator;
 use App\Providers\Auth;
 use App\Models\User;
+use App\Models\Product;
 
 class ShopController{
 
@@ -301,11 +302,15 @@ class ShopController{
 
     $images = $shop->selectImages($currentShop['id']);
 
+    $product = new Product;
+    $products = $product->selectByShop($currentShop['id']);
+
     return View::render('shop/show', [
       'shop' => $currentShop,
       'city' => $currentCity,
       'province' => $currentProvince,
       'images' => $images,
+      'products' => $products,
       'error' => $error
     ]);
   }

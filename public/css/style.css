@@ -864,6 +864,139 @@ a.button-blue {
 	text-decoration: none;
 }
 
+/* GESTION DES PRODUITS */
+
+.shop-products {
+    margin-top: 32px;
+}
+
+/* En-tête */
+
+.shop-products__header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.shop-products__header h2 {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 24px;
+    margin: 0;
+    font-size: 28px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.shop-products__header h2::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: var(--text);
+    opacity: 0.5;
+}
+
+/* Liste des produits */
+
+.shop-products__list {
+    list-style: none;
+    padding: 0;
+}
+
+.shop-products__item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    background-color: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 2px 6px var(--card-shadow);
+}
+
+/* Nom et prix */
+
+.shop-products__name {
+    display: flex;
+    align-items: baseline;
+    flex: 1;
+    gap: 12px;
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.shop-products__name::after {
+    content: "";
+    flex: 1;
+    border-bottom: 2px dotted var(--text);
+    opacity: 0.3;
+}
+
+.shop-products__price {
+    background-color: var(--bg);
+    border-radius: 24px;
+    padding: 6px 12px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+/* Actions */
+
+.shop-products__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.shop-products__delete {
+    background-color: transparent;
+    color: var(--button-bg);
+    border: 1px solid var(--button-bg);
+    border-radius: 24px;
+    padding: 2px 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.shop-products__delete:hover {
+    background-color: var(--button-bg);
+    color: var(--button-text);
+}
+
+/* FENÊTRE DE CONFIRMATION DE SUPPRESSION */
+
+.delete-modal {
+    width: 450px;
+    max-width: 90%;
+    padding: 32px;
+    background-color: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--text);
+    border-radius: 16px;
+    text-align: center;
+}
+
+.delete-modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.delete-modal h2 {
+    margin-top: 0;
+}
+
+.delete-modal__actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+}
+
 /* Tablet and mobile */
 @media (max-width: 768px) {
 	.filters {
