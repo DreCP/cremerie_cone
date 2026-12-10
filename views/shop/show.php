@@ -1,6 +1,7 @@
 {{ include('layouts/header.php', {'title': shop.name}) }}
 
 <script src="{{asset}}/js/delete-produit.js" defer></script>
+<script type="module" src="{{asset}}/js/favorite.js"></script>
 
 <article class="shops-page shops-page__content">
 
@@ -33,6 +34,29 @@
     </div>
 
     <div class="shop-header__actions">
+
+      {% if not guest %}
+
+        <favorite-toggle>
+          <form method="post"
+                action="{{base}}/favorites{% if isFavorite %}/delete{% endif %}">
+
+            <input type="hidden" name="shop_id" value="{{shop.id}}">
+
+            <button class="favorite-button"
+                    type="submit"
+                    title="{% if isFavorite %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}"
+                    aria-label="{% if isFavorite %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}">
+
+              <img src="{{asset}}/images/icons/heart-{% if isFavorite %}filled{% else %}outline{% endif %}.svg"
+                   alt="">
+
+            </button>
+
+          </form>
+        </favorite-toggle>
+
+      {% endif %}
 
       {% if not guest
           and session.user_privilege == 'proprietaire'

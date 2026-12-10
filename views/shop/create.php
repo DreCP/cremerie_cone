@@ -159,4 +159,6 @@
 
 </form>
 
+<script type="module" src="{{asset}}/js/cities.js"></script>
+
 {{ include('layouts/footer.php') }}

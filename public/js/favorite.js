@@ -24,12 +24,12 @@ class FavoriteToggle extends HTMLElement {
                 if (action.endsWith("/delete")) {
                     // c'était un favori, on vient de le retirer
                     form.setAttribute("action", action.replace("/delete", ""));
-                    image.src = "/static/images/icons/heart-outline.svg";
+                    image.src = image.src.replace("heart-filled", "heart-outline");
                     bouton.title = "Ajouter aux favoris";
                 } else {
                     // ce n'était pas un favori, on vient de l'ajouter
                     form.setAttribute("action", action + "/delete");
-                    image.src = "/static/images/icons/heart-filled.svg";
+                    image.src = image.src.replace("heart-outline", "heart-filled");
                     bouton.title = "Retirer des favoris";
                 }
 

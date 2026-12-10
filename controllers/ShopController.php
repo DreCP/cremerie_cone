@@ -9,6 +9,7 @@ use App\Providers\Validator;
 use App\Providers\Auth;
 use App\Models\User;
 use App\Models\Product;
+use App\Models\Favorite;
 
 class ShopController{
 
@@ -328,13 +329,22 @@ class ShopController{
     $product = new Product;
     $products = $product->selectByShop($currentShop['id']);
 
+    // Est-ce que la crèmerie est déjà dans les favoris ?
+    $isFavorite = false;
+
+    if(isset($_SESSION['user_id'])){
+      $favorite = new Favorite;
+      $isFavorite = $favorite->isFavorite($_SESSION['user_id'], $currentShop['id']);
+    }
+
     return View::render('shop/show', [
       'shop' => $currentShop,
       'city' => $currentCity,
       'province' => $currentProvince,
       'images' => $images,
       'products' => $products,
-      'error' => $error
+      'error' => $error,
+      'isFavorite' => $isFavorite
     ]);
   }
 

@@ -1,8 +1,8 @@
 // Villes selon la province, format JSON (Mohamed Billel Bousserouel)
 
 function main() {
-    const provinceSelect = document.querySelector("#province");
-    const citySelect = document.querySelector("#city");
+    const provinceSelect = document.querySelector("#province_id");
+    const citySelect = document.querySelector("#city_id");
     const cityOptions = Array.from(citySelect.options).slice(1);
 
     provinceSelect.addEventListener("change", () => {

@@ -37,4 +37,10 @@ Route::get('/products/create', 'ProductController@create');
 Route::post('/products/create', 'ProductController@store');
 Route::post('/products/delete', 'ProductController@delete');
 
+Route::post('/favorites', 'FavoriteController@store');
+Route::post('/favorites/delete', 'FavoriteController@delete');
+Route::get('/shops/favorites', 'FavoriteController@index');
+
+Route::post('/api/cities', 'CityController@index');
+
 Route::dispatch();

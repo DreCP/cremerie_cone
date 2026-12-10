@@ -221,4 +221,54 @@ class Shop extends CRUD{
 
     return $stmt->fetchAll();
   }
+
+  public function search(array $filters):array{
+
+    $sql = "SELECT shops.id, shops.name, shops.address, shops.description,
+                   cities.name AS city_name,
+                   provinces.name AS province_name,
+                   shop_images.image_url
+            FROM shops
+            INNER JOIN cities ON shops.city_id = cities.id
+            INNER JOIN provinces ON cities.province_id = provinces.id
+            LEFT JOIN shop_images ON shops.id = shop_images.shop_id
+              AND shop_images.position = 1
+            WHERE shops.is_active = 1";
+
+    $params = [];
+
+    // b) filtres
+
+    // Recherche par nom
+    if(!empty($filters['search'])){
+      $sql .= " AND shops.name LIKE :search";
+      $params[':search'] = '%' . $filters['search'] . '%';
+    }
+
+    // Filtre par province
+    if(!empty($filters['province_id'])){
+      $sql .= " AND provinces.id = :province_id";
+      $params[':province_id'] = $filters['province_id'];
+    }
+
+    // Filtre par ville
+    if(!empty($filters['city_id'])){
+      $sql .= " AND cities.id = :city_id";
+      $params[':city_id'] = $filters['city_id'];
+    }
+
+    // Tri : seulement les choix autorisés
+    $sorts = [
+      'name' => 'shops.name ASC',
+      'date' => 'shops.created_at DESC'
+    ];
+
+    $sort = $filters['sort'] ?? 'name';
+    $sql .= " ORDER BY " . ($sorts[$sort] ?? $sorts['name']);
+
+    // c) exécution
+    $stmt = $this->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchAll();
+  }
 }
