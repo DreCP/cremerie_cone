@@ -53,13 +53,17 @@
 
   </div>
 
-  <button class="button-red" type="submit">
-    Ajouter le produit
-  </button>
+  <div class="shop-form__actions">
 
-  <a href="{{base}}/shops/show?id={{shop.id}}">
-    Annuler
-  </a>
+    <button class="button-red" type="submit">
+        Ajouter le produit
+    </button>
+
+    <a class="button-cancel" href="{{base}}/shops/show?id={{shop.id}}">
+        Annuler
+    </a>
+
+  </div>
 
 </form>
 

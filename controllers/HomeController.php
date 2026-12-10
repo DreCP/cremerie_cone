@@ -1,11 +1,18 @@
 <?php
 namespace App\Controllers;
 
+use App\Models\Shop;
 use App\Providers\View;
 
 class HomeController{
 
     public function index(){
-        View::render('home');
+
+        $shop = new Shop;
+        $shops = $shop->selectActive();
+
+        return View::render('home', [
+            'shops' => $shops
+        ]);
     }
 }

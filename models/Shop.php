@@ -114,9 +114,11 @@ class Shop extends CRUD{
 
       for($i = 1; $i <= 3; $i++){
 
-        $image = $data['image'.$i.'_url'];
+      $image = $data['image'.$i.'_url'];
 
-        if(!empty($image)){
+      $delete = $i > 1 && !empty($data['delete_image'.$i]);
+
+      if(!empty($image) || $delete){
 
           // Suppression de l'ancienne référence
 
@@ -128,6 +130,9 @@ class Shop extends CRUD{
           $stmt->bindValue(':shop_id', $id);
           $stmt->bindValue(':position', $i);
           $stmt->execute();
+          }
+
+          if(!empty($image)){
 
           // Enregistrement de la nouvelle image
 
@@ -197,5 +202,23 @@ class Shop extends CRUD{
 
       return false;
     }
+  }
+
+  public function selectActive(){
+
+    $sql = "SELECT shops.*, cities.name AS city_name,
+                   provinces.name AS province_name,
+                   shop_images.image_url
+            FROM shops
+            INNER JOIN cities ON shops.city_id = cities.id
+            INNER JOIN provinces ON cities.province_id = provinces.id
+            LEFT JOIN shop_images ON shops.id = shop_images.shop_id
+                AND shop_images.position = 1
+            WHERE shops.is_active = 1
+            ORDER BY shops.name ASC";
+
+    $stmt = $this->query($sql);
+
+    return $stmt->fetchAll();
   }
 }

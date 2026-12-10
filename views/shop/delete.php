@@ -6,17 +6,16 @@
       method="post"
       action="{{base}}/shops/delete?id={{shop.id}}">
 
-    <p>
-        Votre crèmerie et ses produits ne seront plus
-        accessibles sur le site.
-    </p>
+    <div class="delete-warning">
 
-    <p>
-        Les informations liées aux commandes précédentes
-        seront conservées.
-    </p>
+        <h2>Attention, cette action est irréversible.</h2>
 
-    <p>Cette action est irréversible.</p>
+        <p>
+            Votre crèmerie et ses produits ne seront plus
+            accessibles sur le site.
+        </p>
+
+    </div>
 
     {% if errors.message is defined %}
         <p class="shop-form__error">
@@ -27,7 +26,7 @@
     <div class="shop-form__field">
 
         <label class="shop-form__label" for="password">
-            Confirmer votre mot de passe
+            Confirmez votre mot de passe
         </label>
 
         <input class="shop-form__input"
@@ -45,13 +44,17 @@
 
     </div>
 
-    <button class="button-red" type="submit">
-        Supprimer la crèmerie
-    </button>
+    <div class="shop-form__actions">
 
-    <a href="{{base}}/shops/show?id={{shop.id}}">
-        Annuler
-    </a>
+        <button class="button-red" type="submit">
+            Supprimer la crèmerie
+        </button>
+
+        <a class="button-cancel" href="{{base}}/shops/show?id={{shop.id}}">
+            Annuler
+        </a>
+
+    </div>
 
 </form>
 

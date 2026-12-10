@@ -80,6 +80,12 @@ class ShopController{
 
     $errors = $val->getErrors() ?? [];
 
+    if(empty($_POST) && empty($_FILES) &&
+      !empty($_SERVER['CONTENT_LENGTH'])){
+
+        $errors['upload'] = 'La taille totale des fichiers est trop importante.';
+    }
+
     // Vérification de la province et de la ville
 
     $province = new Province;
@@ -138,9 +144,17 @@ class ShopController{
 
         // Vérification du téléchargement
 
+        if($file['error'] == UPLOAD_ERR_INI_SIZE ||
+          $file['error'] == UPLOAD_ERR_FORM_SIZE){
+
+            $errors['image'.$i] = 'L’image '.$i.' ne doit pas dépasser 2 Mo.';
+            break;
+        }
+
         if($file['error'] !== UPLOAD_ERR_OK){
-          $errors['image'.$i] = 'Impossible de télécharger l’image.';
-          break;
+
+            $errors['image'.$i] = 'Impossible de téléverser l’image.';
+            break;
         }
 
         // Vérification de la taille
@@ -202,6 +216,15 @@ class ShopController{
         unlink($image);
       }
     }
+
+    // Réaffichage du formulaire en cas d'erreur
+
+    return View::render('shop/create', [
+      'errors' => $errors,
+      'provinces' => $province->select('name'),
+      'cities' => $city->select('name'),
+      'shop' => $data
+    ]);
   }
 
   public function owned(){
@@ -362,6 +385,9 @@ class ShopController{
         }
     }
 
+    $form['delete_image2'] = isset($data['delete_image2']);
+    $form['delete_image3'] = isset($data['delete_image3']);
+
     $data = $form;
 
     // Validation
@@ -387,6 +413,12 @@ class ShopController{
         ->required()->int();
 
     $errors = $val->getErrors() ?? [];
+
+    if(empty($_POST) && empty($_FILES) &&
+      !empty($_SERVER['CONTENT_LENGTH'])){
+
+        $errors['upload'] = 'La taille totale des fichiers est trop importante.';
+    }
 
     // Vérification de la province et de la ville
 
@@ -438,9 +470,16 @@ class ShopController{
               continue;
           }
 
+          if($file['error'] == UPLOAD_ERR_INI_SIZE ||
+            $file['error'] == UPLOAD_ERR_FORM_SIZE){
+
+              $errors['image'.$i] = 'L’image '.$i.' ne doit pas dépasser 2 Mo.';
+              break;
+          }
+
           if($file['error'] !== UPLOAD_ERR_OK){
 
-              $errors['image'.$i] = 'Impossible de télécharger l’image.';
+              $errors['image'.$i] = 'Impossible de téléverser l’image.';
               break;
           }
 
