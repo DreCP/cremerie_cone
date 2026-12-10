@@ -1,5 +1,8 @@
 {{ include('layouts/header.php', {'title': shop.name}) }}
 
+<script src="{{asset}}/js/delete-produit.js" defer></script>
+<script type="module" src="{{asset}}/js/favorite.js"></script>
+
 <article class="shops-page shops-page__content">
 
   <header class="shop-header">
@@ -59,16 +62,20 @@
           and session.user_privilege == 'proprietaire'
           and session.user_id == shop.owner_id %}
 
-          <a class="button-blue"
+        <a class="button-blue"
             href="{{base}}/shops/edit?id={{shop.id}}">
-            Modifier la crèmerie
-          </a>
+          Modifier la crèmerie
+        </a>
 
       {% endif %}
 
     </div>
 
   </header>
+
+  {% if error %}
+    <p class="shop-form__error">{{error}}</p>
+  {% endif %}
 
   {% if shop.description %}
 
@@ -112,8 +119,114 @@
 
   {% endif %}
 
+  <section class="shop-products">
+
+    <div class="shop-products__header">
+
+      <h2>Nos produits</h2>
+
+      {% if not guest
+          and session.user_privilege == 'proprietaire'
+          and session.user_id == shop.owner_id %}
+
+        <a class="button-blue"
+            href="{{base}}/products/create?id={{shop.id}}">
+          Ajouter un produit
+        </a>
+
+      {% endif %}
+
+    </div>
+
+    {% if products %}
+
+      <ul class="shop-products__list">
+
+        {% for product in products %}
+
+        <li class="shop-products__item">
+
+          <span class="shop-products__name">{{product.name}}</span>
+
+          <div class="shop-products__actions">
+
+          <span class="shop-products__price">
+            {{product.price|number_format(2, ',', ' ')}} $
+          </span>
+
+            {% if not guest
+                and session.user_privilege == 'proprietaire'
+                and session.user_id == shop.owner_id %}
+
+              <form class="product-delete-form"
+                    method="post"
+                    action="{{base}}/products/delete?id={{product.id}}">
+
+              <button class="shop-products__delete" type="submit">
+                Supprimer
+              </button>
+
+              </form>
+
+            {% endif %}
+
+          </div>
+
+        </li>
+
+        {% endfor %}
+
+      </ul>
+
+    {% else %}
+
+      <p>Aucun produit disponible pour le moment.</p>
+
+    {% endif %}
+
+  </section>
+
 </article>
 
-<script type="module" src="{{asset}}/js/favorite.js"></script>
+{% if not guest
+    and session.user_privilege == 'proprietaire'
+    and session.user_id == shop.owner_id %}
+
+  <div class="shops-page shop-delete-action">
+
+    <a class="button-red"
+        href="{{base}}/shops/delete?id={{shop.id}}">
+      Supprimer la crèmerie
+    </a>
+
+  </div>
+
+{% endif %}
+
+<dialog id="delete-modal" class="delete-modal"
+        aria-labelledby="delete-title">
+
+  <h2 id="delete-title">Supprimer le produit ?</h2>
+
+  <p>Voulez-vous vraiment supprimer ce produit ?</p>
+
+  <div class="delete-modal__actions">
+
+    <button class="button-blue"
+            type="button"
+            id="cancel-delete"
+            autofocus>
+      Annuler
+    </button>
+
+    <button class="button-red"
+            type="button"
+            id="confirm-delete">
+      Supprimer
+    </button>
+
+  </div>
+
+</dialog>
 
 {{ include('layouts/footer.php') }}

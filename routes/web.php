@@ -30,6 +30,13 @@ Route::get('/shops/show', 'ShopController@show');
 Route::get('/shops/edit', 'ShopController@edit');
 Route::post('/shops/edit', 'ShopController@update');
 
+Route::get('/shops/delete', 'ShopController@confirmDelete');
+Route::post('/shops/delete', 'ShopController@delete');
+
+Route::get('/products/create', 'ProductController@create');
+Route::post('/products/create', 'ProductController@store');
+Route::post('/products/delete', 'ProductController@delete');
+
 Route::post('/favorites', 'FavoriteController@store');
 Route::post('/favorites/delete', 'FavoriteController@delete');
 Route::get('/shops/favorites', 'FavoriteController@index');

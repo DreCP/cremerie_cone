@@ -1,5 +1,7 @@
 {{ include('layouts/header.php', {'title': 'Modifier une crèmerie'}) }}
 
+<script src="{{asset}}/js/validate-image.js" defer></script>
+
 <h1>Modifier {{shop.name}}</h1>
 
 <form class="shop-form shops-page__content edit-shop__form"
@@ -137,6 +139,18 @@
                 src="{{asset}}/{{shop[field]}}"
                 alt="Image {{i}}">
 
+          {% if i > 1 %}
+
+            <label for="delete_image{{i}}">
+              <input type="checkbox"
+                    name="delete_image{{i}}"
+                    id="delete_image{{i}}"
+                    value="1">
+              Supprimer cette image
+            </label>
+
+          {% endif %}
+
         {% endif %}
 
         <input class="shop-form__input"
@@ -151,6 +165,8 @@
 
     <p>Laissez les champs vides pour conserver les images actuelles.</p>
 
+    <p>La première image est obligatoire.</p>
+
     <p>Formats acceptés : JPG, PNG et WEBP. Maximum 2 Mo par image.</p>
 
   </fieldset>
@@ -159,7 +175,7 @@
     Enregistrer les modifications
   </button>
 
-  <a href="{{base}}/shops/owned">
+  <a class="button-cancel" href="{{base}}/shops/owned">
     Annuler
   </a>
 

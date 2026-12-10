@@ -8,7 +8,7 @@ use App\Models\City;
 
 class HomeController{
 
-        public function index($data = []){
+    public function index($data = []){
 
         // Critères par défaut
         $filters = [

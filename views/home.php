@@ -1,6 +1,6 @@
-{{include('layouts/header.php', {title: 'Accueil'})}}
+{{ include('layouts/header.php', {'title': 'Accueil'}) }}
 
-    <live-search class="main-grid">
+<live-search class="main-grid">
 
   <h1 class="page-title">Trouver une crèmerie</h1>
 
@@ -27,7 +27,19 @@
       </select>
     </div>
 
-    <!-- Ville : à toi ! -->
+    <!-- Ville -->
+    <div>
+      <label class="filters__label" for="city_id">Ville</label>
+      <select class="filters__select" id="city_id" name="city_id">
+        <option value="">Toutes les villes</option>
+        {% for city in cities %}
+          <option value="{{city.id}}"
+            {% if city.id == filters.city_id %}selected{% endif %}>
+            {{city.name}}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
 
     <!-- Tri -->
     <div>
@@ -45,8 +57,70 @@
 
   </form>
 
-  <!-- Les cartes viendront ici (étape 3b) -->
+  <section class="main-grid__shops">
+
+    <p class="shop-count">{{shops|length}} crèmerie(s)</p>
+
+    {% if shops %}
+
+      <ol class="card-grid">
+
+        {% for shop in shops %}
+
+          <li class="card-grid__item">
+
+            <article class="card">
+
+              {% if shop.image_url %}
+
+                <figure class="card__figure">
+
+                  <a href="{{base}}/shops/show?id={{shop.id}}">
+
+                    <img class="card__image"
+                         src="{{asset}}/{{shop.image_url}}"
+                         alt="{{shop.name}}"
+                         loading="lazy">
+
+                  </a>
+
+                </figure>
+
+              {% endif %}
+
+              <h2 class="card__title">
+
+                <a href="{{base}}/shops/show?id={{shop.id}}">
+                  {{shop.name}}
+                </a>
+
+              </h2>
+
+              <p class="card__address">
+                {{shop.address}}<br>
+                {{shop.city_name}}, {{shop.province_name}}
+              </p>
+
+              <p class="card__description">
+                {{shop.description}}
+              </p>
+
+            </article>
+
+          </li>
+
+        {% endfor %}
+
+      </ol>
+
+    {% else %}
+
+      <p>Aucune crèmerie ne correspond à votre recherche.</p>
+
+    {% endif %}
+
+  </section>
 
 </live-search>
 
-{{include('layouts/footer.php')}}
+{{ include('layouts/footer.php') }}
