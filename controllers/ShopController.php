@@ -7,6 +7,8 @@ use App\Models\Province;
 use App\Providers\View;
 use App\Providers\Validator;
 use App\Providers\Auth;
+use App\Models\User;
+use App\Models\Product;
 
 class ShopController{
 
@@ -78,6 +80,12 @@ class ShopController{
 
     $errors = $val->getErrors() ?? [];
 
+    if(empty($_POST) && empty($_FILES) &&
+      !empty($_SERVER['CONTENT_LENGTH'])){
+
+        $errors['upload'] = 'La taille totale des fichiers est trop importante.';
+    }
+
     // Vérification de la province et de la ville
 
     $province = new Province;
@@ -136,9 +144,17 @@ class ShopController{
 
         // Vérification du téléchargement
 
+        if($file['error'] == UPLOAD_ERR_INI_SIZE ||
+          $file['error'] == UPLOAD_ERR_FORM_SIZE){
+
+            $errors['image'.$i] = 'L’image '.$i.' ne doit pas dépasser 2 Mo.';
+            break;
+        }
+
         if($file['error'] !== UPLOAD_ERR_OK){
-          $errors['image'.$i] = 'Impossible de télécharger l’image.';
-          break;
+
+            $errors['image'.$i] = 'Impossible de téléverser l’image.';
+            break;
         }
 
         // Vérification de la taille
@@ -200,6 +216,15 @@ class ShopController{
         unlink($image);
       }
     }
+
+    // Réaffichage du formulaire en cas d'erreur
+
+    return View::render('shop/create', [
+      'errors' => $errors,
+      'provinces' => $province->select('name'),
+      'cities' => $city->select('name'),
+      'shop' => $data
+    ]);
   }
 
   public function owned(){
@@ -279,7 +304,7 @@ class ShopController{
     ]);
   }
 
-  public function show($data = []){
+  public function show($data = [], $error = null){
 
     if(!isset($data['id']) || !is_scalar($data['id'])){
         return View::redirect('');
@@ -300,11 +325,16 @@ class ShopController{
 
     $images = $shop->selectImages($currentShop['id']);
 
+    $product = new Product;
+    $products = $product->selectByShop($currentShop['id']);
+
     return View::render('shop/show', [
-        'shop' => $currentShop,
-        'city' => $currentCity,
-        'province' => $currentProvince,
-        'images' => $images
+      'shop' => $currentShop,
+      'city' => $currentCity,
+      'province' => $currentProvince,
+      'images' => $images,
+      'products' => $products,
+      'error' => $error
     ]);
   }
 
@@ -355,6 +385,9 @@ class ShopController{
         }
     }
 
+    $form['delete_image2'] = isset($data['delete_image2']);
+    $form['delete_image3'] = isset($data['delete_image3']);
+
     $data = $form;
 
     // Validation
@@ -380,6 +413,12 @@ class ShopController{
         ->required()->int();
 
     $errors = $val->getErrors() ?? [];
+
+    if(empty($_POST) && empty($_FILES) &&
+      !empty($_SERVER['CONTENT_LENGTH'])){
+
+        $errors['upload'] = 'La taille totale des fichiers est trop importante.';
+    }
 
     // Vérification de la province et de la ville
 
@@ -431,9 +470,16 @@ class ShopController{
               continue;
           }
 
+          if($file['error'] == UPLOAD_ERR_INI_SIZE ||
+            $file['error'] == UPLOAD_ERR_FORM_SIZE){
+
+              $errors['image'.$i] = 'L’image '.$i.' ne doit pas dépasser 2 Mo.';
+              break;
+          }
+
           if($file['error'] !== UPLOAD_ERR_OK){
 
-              $errors['image'.$i] = 'Impossible de télécharger l’image.';
+              $errors['image'.$i] = 'Impossible de téléverser l’image.';
               break;
           }
 
@@ -508,6 +554,89 @@ class ShopController{
         'shop' => $data,
         'provinces' => $province->select('name'),
         'cities' => $city->select('name')
+    ]);
+  }
+
+  public function delete(array $data, $get = []){
+
+    Auth::session();
+
+    if(!isset($get['id']) || !is_scalar($get['id'])){
+        return View::redirect('');
+    }
+
+    $shop = new Shop;
+    $currentShop = $shop->selectId($get['id']);
+
+    if(!$currentShop || $currentShop['is_active'] == 0){
+        return View::redirect('');
+    }
+
+    // Vérification du propriétaire
+
+    if($_SESSION['user_privilege'] != 'proprietaire' ||
+       $currentShop['owner_id'] != $_SESSION['user_id']){
+
+        return View::redirect('');
+    }
+
+    // Vérification du mot de passe
+
+    $user = new User;
+    $currentUser = $user->selectId($_SESSION['user_id']);
+
+    if(!isset($data['password']) ||
+       !is_string($data['password']) ||
+       !password_verify($data['password'], $currentUser['password_hash'])){
+
+      $errors['password'] = 'Le mot de passe est incorrect.';
+
+      return View::render('shop/delete', [
+          'shop' => $currentShop,
+          'errors' => $errors
+      ]);
+    }
+
+    // Désactivation de la crèmerie
+
+    if($shop->deactivateShop($currentShop['id'])){
+
+      return View::redirect('shops/owned');
+
+    }else{
+
+      $errors['message'] = 'Impossible de supprimer la crèmerie.';
+
+      return View::render('shop/delete', [
+          'shop' => $currentShop,
+          'errors' => $errors
+      ]);
+    }
+  }
+
+  public function confirmDelete($data = []){
+
+    Auth::session();
+
+    if(!isset($data['id']) || !is_scalar($data['id'])){
+        return View::redirect('');
+    }
+
+    $shop = new Shop;
+    $currentShop = $shop->selectId($data['id']);
+
+    if(!$currentShop || $currentShop['is_active'] == 0){
+        return View::redirect('');
+    }
+
+    if($_SESSION['user_privilege'] != 'proprietaire' ||
+       $currentShop['owner_id'] != $_SESSION['user_id']){
+
+        return View::redirect('');
+    }
+
+    return View::render('shop/delete', [
+        'shop' => $currentShop
     ]);
   }
 }

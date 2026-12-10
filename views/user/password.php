@@ -86,11 +86,17 @@
 
   </div>
 
-  <button class="button-blue" type="submit">
-    Modifier le mot de passe
-  </button>
+  <div class="shop-form__actions">
 
-  <a href="{{base}}/account/edit">Annuler</a>
+    <button class="button-blue" type="submit">
+      Modifier le mot de passe
+    </button>
+
+    <a class="button-cancel" href="{{base}}/account/edit">
+      Annuler
+    </a>
+
+  </div>
 
 </form>
 

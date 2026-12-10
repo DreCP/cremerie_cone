@@ -1,5 +1,7 @@
 {{ include('layouts/header.php', {'title': 'Ajouter une crèmerie'}) }}
 
+<script src="{{asset}}/js/validate-image.js" defer></script>
+
 <h1>Ajouter une crèmerie</h1>
 
 <form class="shop-form shops-page__content"

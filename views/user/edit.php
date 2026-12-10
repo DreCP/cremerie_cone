@@ -166,27 +166,33 @@
               required>
     </div>
 
-  </fieldset>
+  <div class="shop-form__actions">
 
-  <button class="button-blue" type="submit">
-    Enregistrer
-  </button>
+    <button class="button-blue" type="submit">
+      Enregistrer
+    </button>
 
-  <a href="{{base}}/account">Annuler</a>
+    <a class="button-cancel" href="{{base}}/account">
+      Annuler
+    </a>
+
+  </div>
 
   <ul class="account__links">
-    <li>
-      <a class="account__link" href="{{base}}/account/password">
-        Modifier le mot de passe
-      </a>
-    </li>
 
-    <li>
-      <a class="account__link account__link--danger"
-        href="{{base}}/account/delete">
-        Supprimer le compte
-      </a>
-    </li>
+      <li>
+        <a class="account__link" href="{{base}}/account/password">
+          Modifier le mot de passe
+        </a>
+      </li>
+
+      <li>
+        <a class="account__link account__link--danger"
+          href="{{base}}/account/delete">
+            Supprimer le compte
+        </a>
+      </li>
+
   </ul>
 
 </form>
