@@ -30,4 +30,10 @@ Route::get('/shops/show', 'ShopController@show');
 Route::get('/shops/edit', 'ShopController@edit');
 Route::post('/shops/edit', 'ShopController@update');
 
+Route::post('/favorites', 'FavoriteController@store');
+Route::post('/favorites/delete', 'FavoriteController@delete');
+Route::get('/shops/favorites', 'FavoriteController@index');
+
+Route::post('/api/cities', 'CityController@index');
+
 Route::dispatch();

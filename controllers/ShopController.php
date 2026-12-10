@@ -4,6 +4,7 @@ namespace App\Controllers;
 use App\Models\Shop;
 use App\Models\City;
 use App\Models\Province;
+use App\Models\Favorite;
 use App\Providers\View;
 use App\Providers\Validator;
 use App\Providers\Auth;
@@ -300,11 +301,21 @@ class ShopController{
 
     $images = $shop->selectImages($currentShop['id']);
 
+    // Est-ce que la crèmerie est déjà dans les favoris ?
+
+    $isFavorite = false;
+
+    if(isset($_SESSION['user_id'])){
+        $favorite = new Favorite;
+        $isFavorite = $favorite->isFavorite($_SESSION['user_id'], $currentShop['id']);
+    }
+
     return View::render('shop/show', [
         'shop' => $currentShop,
         'city' => $currentCity,
         'province' => $currentProvince,
-        'images' => $images
+        'images' => $images,
+        'isFavorite' => $isFavorite
     ]);
   }
 
