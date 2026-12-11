@@ -1058,6 +1058,143 @@ a.button-blue {
 	margin: 0;
 }
 
+/* GESTION DU PANIER */
+
+.cart-quantity {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--text);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.cart-quantity__input {
+    width: 22px;
+		height: 22px;
+    padding: 4px 0;
+    border: none;
+    background-color: transparent;
+    color: var(--text);
+    font-family: var(--font-heading);
+    text-align: center;
+    appearance: textfield;
+}
+
+.cart-quantity__input::-webkit-inner-spin-button,
+.cart-quantity__input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+.cart-quantity__minus,
+.cart-quantity__plus {
+    background-color: transparent;
+    color: var(--text);
+    border: none;
+    padding: 4px 10px;
+    font-family: var(--font-heading);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.cart-quantity__minus:hover,
+.cart-quantity__plus:hover {
+    background-color: var(--text);
+    color: var(--bg);
+}
+
+.cart-remove {
+    background-color: transparent;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.cart-remove__icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+    background-color: var(--button-bg);
+    mask: url("../images/icons/trash.svg") center / contain no-repeat;
+}
+
+.cart-remove:hover {
+    opacity: 0.6;
+}
+
+.cart-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.cart-summary h2 {
+    margin: 0;
+}
+
+.cart-subtotal {
+    text-align: right;
+    font-family: var(--font-body);
+    margin: 12px 0 0;
+}
+
+/* Panier dans la navigation */
+
+.nav__cart {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--text);
+    border-radius: 50%;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.nav__cart:hover,
+.nav__cart:focus-visible {
+    background-color: var(--text);
+}
+
+.nav__cart:hover .nav__cart-icon,
+.nav__cart:focus-visible .nav__cart-icon {
+    background-color: var(--bg);
+}
+
+.nav__cart-icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+    background-color: var(--accent);
+    mask: url("../images/icons/cart.svg") center / contain no-repeat;
+}
+
+.nav__cart-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 24px;
+    background-color: var(--button-bg);
+    color: var(--button-text);
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+live-search {
+    display: contents;
+}
+
 /* Tablet and mobile */
 @media (max-width: 768px) {
 	.filters {

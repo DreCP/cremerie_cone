@@ -20,6 +20,26 @@ class View {
         }
 
         $twig->addGlobal('guest', $guest);
+
+        // Calcul du nombre de produits dans le panier
+
+        $cartCount = 0;
+
+        if(!$guest){
+
+            $userId = $_SESSION['user_id'];
+
+            if(isset($_SESSION['cart'][$userId])){
+
+                foreach($_SESSION['cart'][$userId] as $quantity){
+
+                    $cartCount += $quantity;
+                }
+            }
+        }
+
+        $twig->addGlobal('cartCount', $cartCount);
+
         echo $twig->render($template.".php", $data);
     }
 
