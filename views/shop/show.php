@@ -119,7 +119,7 @@
 
   {% endif %}
 
-  <section class="shop-products">
+  <section class="shop-products" id="products">
 
     <div class="shop-products__header">
 
@@ -153,6 +153,24 @@
           <span class="shop-products__price">
             {{product.price|number_format(2, ',', ' ')}} $
           </span>
+
+          {% if not guest and
+              (session.user_privilege == 'client' or
+              session.user_privilege == 'proprietaire') and
+              session.user_id != shop.owner_id %}
+
+              <form method="post" action="{{base}}/cart/add">
+
+                  <input type="hidden"
+                        name="product_id"
+                        value="{{product.id}}">
+
+                  <button class="button-red" type="submit">
+                      Acheter
+                  </button>
+
+              </form>
+          {% endif %}
 
             {% if not guest
                 and session.user_privilege == 'proprietaire'

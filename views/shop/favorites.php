@@ -53,10 +53,6 @@
                 <input type="hidden" name="shop_id" value="{{shop.id}}">
                 <input type="hidden" name="from" value="favorites">
 
-                <button class="button-red" type="submit">
-                  Retirer des favoris
-                </button>
-
               </form>
 
             </article>

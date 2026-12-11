@@ -43,4 +43,9 @@ Route::get('/shops/favorites', 'FavoriteController@index');
 
 Route::post('/api/cities', 'CityController@index');
 
+Route::get('/cart', 'CartController@index');
+Route::post('/cart/add', 'CartController@add');
+Route::post('/cart/update', 'CartController@update');
+Route::post('/cart/delete', 'CartController@delete');
+
 Route::dispatch();

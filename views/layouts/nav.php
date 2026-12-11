@@ -69,9 +69,31 @@
 
             {% if not guest %}
 
-            <span class="nav__separator" aria-hidden="true"></span>
+            {% if session.user_privilege == 'client' or
+                session.user_privilege == 'proprietaire' %}
 
-            <form class="nav__logout" method="post" action="{{base}}/logout">
+                <a class="nav__cart"
+                href="{{base}}/cart"
+                aria-label="Mon panier ({{cartCount}} articles)"
+                title="Mon panier">
+
+                    <span class="nav__cart-icon"></span>
+
+                    {% if cartCount > 0 %}
+
+                        <span class="nav__cart-count">
+                            {{cartCount}}
+                        </span>
+
+                    {% endif %}
+
+                </a>
+
+            {% endif %}
+
+        <span class="nav__separator" aria-hidden="true"></span>
+
+        <form class="nav__logout" method="post" action="{{base}}/logout">
                 <button class="nav__logout-button"
                         type="submit"
                         aria-label="Se déconnecter"
