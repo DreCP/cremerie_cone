@@ -204,24 +204,6 @@ class Shop extends CRUD{
     }
   }
 
-  public function selectActive(){
-
-    $sql = "SELECT shops.*, cities.name AS city_name,
-                   provinces.name AS province_name,
-                   shop_images.image_url
-            FROM shops
-            INNER JOIN cities ON shops.city_id = cities.id
-            INNER JOIN provinces ON cities.province_id = provinces.id
-            LEFT JOIN shop_images ON shops.id = shop_images.shop_id
-                AND shop_images.position = 1
-            WHERE shops.is_active = 1
-            ORDER BY shops.name ASC";
-
-    $stmt = $this->query($sql);
-
-    return $stmt->fetchAll();
-  }
-
   public function search(array $filters):array{
 
     $sql = "SELECT shops.id, shops.name, shops.address, shops.description,
@@ -269,6 +251,6 @@ class Shop extends CRUD{
     // c) exécution
     $stmt = $this->prepare($sql);
     $stmt->execute($params);
-       return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    return $stmt->fetchAll(\PDO::FETCH_ASSOC);
   }
 }
