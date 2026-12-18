@@ -23,16 +23,21 @@ class Order extends CRUD{
     try{
 
       $this->beginTransaction();
+      $orderNumbers = [];
 
       foreach($groups as $group){
 
         // Création d'une commande par crèmerie
 
+        $orderNumber = 'CONE-' . bin2hex(random_bytes(5));
+
         $orderId = $this->insert([
             'user_id' => $userId,
-            'order_number' => 'CONE-' . bin2hex(random_bytes(5)),
+            'order_number' => $orderNumber,
             'status' => 'payee'
         ]);
+
+        $orderNumbers[] = $orderNumber;
 
         if(!$orderId){
             $this->rollBack();
@@ -48,7 +53,7 @@ class Order extends CRUD{
       }
 
       $this->commit();
-      return true;
+      return $orderNumbers;
 
     }catch(\PDOException $e){
 

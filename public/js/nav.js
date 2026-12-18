@@ -23,10 +23,8 @@ function main() {
         updateThemeButton(button, icon);
     });
 
-    
-const navTop = document.querySelector(".nav__top");
-navTop?.insertBefore(button, navTop.querySelector(".nav__separator"));
-
+    const navTop = document.querySelector(".nav__top");
+    navTop?.insertBefore(button, navTop.querySelector(".nav__separator"));
 
     highlightCurrentPage();
 }

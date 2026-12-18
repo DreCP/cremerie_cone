@@ -4,7 +4,11 @@ namespace App\Models;
 abstract class CRUD extends \PDO {
 
     final public function __construct(){
-        parent::__construct('mysql:host=localhost; dbname=cone_cafe; port=3306; charset=utf8mb4', 'root', 'admin');
+        parent::__construct(
+            'mysql:host=localhost;dbname=cone_cafe;port=3306;charset=utf8mb4',
+            DB_USER,
+            DB_PASSWORD
+        );
     }
 
     final public function select($field = null, $order = "ASC"):array{

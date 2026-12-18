@@ -11,10 +11,10 @@
 	--card-text-muted: #5a5956;
 	--card-rating: #b10000;
 	--card-badge-bg: #e8f2fb;
-	--card-badge-text: #21465b;
 	--card-shadow: rgba(26, 26, 25, 0.08);
 	--font-heading: "brevia", sans-serif;
 	--font-body: "merriweather", serif;
+	--box-shadow: 0 4px 8px rgba(0, 0, 0, 0.30);
 }
 
 [data-theme="dark"] {
@@ -29,29 +29,28 @@
 	--card-text-muted: #a3a19c;
 	--card-rating: #ff7171;
 	--card-badge-bg: #21465b;
-	--card-badge-text: #e8f2fb;
 	--card-shadow: rgba(0, 0, 0, 0.4);
+	--box-shadow: 0 4px 8px rgba(246, 240, 226, 0.30);
 }
 
-/*BOUTONS REUTILISABLES------------------------*/
+/* Boutons réutilisables */
 
-.button-blue {
-	padding: 8px 16px;
-	border: none;
-	border-radius: 24px;
-	background-color: var(--text);
-	color: var(--button-text);
-	cursor: pointer;
-	text-decoration:none;
-}
-
+.button-blue,
 .button-red {
 	padding: 8px 16px;
 	border: none;
 	border-radius: 24px;
-	background-color: var(--button-bg);
 	color: var(--button-text);
 	cursor: pointer;
+}
+
+.button-blue {
+	background-color: var(--text);
+	text-decoration: none;
+}
+
+.button-red {
+	background-color: var(--button-bg);
 }
 
 .button-blue,
@@ -303,12 +302,6 @@ footer {
 	margin: 0 auto 32px;
 }
 
-.main-grid__shops {
-	padding: 24px;
-	border-radius: 8px;
-	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.30);
-}
-
 .page-title {
 	grid-column: 1 / -1;
 }
@@ -319,17 +312,22 @@ footer {
 	margin: 0 auto;
 }
 
-.shops-page__content {
+.main-grid__shops,
+.shops-page__content,
+.filters {
 	padding: 24px;
 	border-radius: 8px;
-	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.30);
-	margin-bottom: 32px;
+	box-shadow: var(--box-shadow);
+	min-width: 0;
 }
 
 .main-grid__shops,
 .shops-page__content {
-	min-width: 0;
 	container-type: inline-size;
+}
+
+.shops-page__content {
+	margin-bottom: 32px;
 }
 
 /* Filtres et recherche */
@@ -337,12 +335,8 @@ footer {
 .filters {
 	display: grid;
 	gap: 16px;
-	padding: 24px;
 	width: 100%;
-	min-width: 0;
 	background-color: var(--bg);
-	border-radius: 8px;
-	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.30);
 }
 
 .filters__search {
@@ -373,21 +367,6 @@ footer {
 	font-family: var(--font-body);
 }
 
-.filters__categories {
-	margin: 0;
-	padding: 0;
-	border: none;
-}
-
-.filters__category {
-	margin-bottom: 8px;
-}
-
-.filters__options {
-	display: grid;
-	gap: 24px;
-}
-
 .filters__actions {
 	width: 100%;
 }
@@ -408,12 +387,6 @@ footer {
 [data-theme="dark"] .filters__clear {
 	color: var(--bg);
 	background-color: var(--text);
-}
-
-[data-theme="dark"] .filters,
-[data-theme="dark"] .main-grid__shops,
-[data-theme="dark"] .shops-page__content {
-	box-shadow: 0 4px 8px rgba(246, 240, 226, 0.30);
 }
 
 /* Cartes de crèmeries */
@@ -442,6 +415,7 @@ footer {
 	box-shadow: 0 2px 10px var(--card-shadow);
 	transition: transform 0.25s ease, box-shadow 0.25s ease;
 	cursor: pointer;
+	position: relative;
 }
 
 .card:hover {
@@ -481,43 +455,20 @@ footer {
 	text-decoration: underline;
 }
 
-.card__rating {
-	font-family: var(--font-body);
-	font-size: 0.875rem;
-	font-weight: 700;
-	color: var(--card-rating);
-	margin: 0 16px 12px;
-}
-
-.card__categories {
-	list-style: none;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.4rem;
-	padding: 0;
-	margin: 0 16px 16px;
-}
-
-.card__category {
-	background-color: var(--card-badge-bg);
-	color: var(--card-badge-text);
-	border-radius: 999px;
-	padding: 0.15rem 0.7rem;
-	font-family: var(--font-body);
-	font-size: 0.75rem;
-	font-weight: 700;
-}
-
 .card__address {
 	font-style: italic;
 	font-family: var(--font-body);
 	font-size: 0.875rem;
 	line-height: 1.3rem;
 	color: var(--text);
-	margin: 0 16px 12px;
+	margin: auto 16px 12px;
 }
 
-.card__caption,
+.card:has(.card__favorite) .card__address {
+	padding-right: 44px;
+	min-height: 36px;
+}
+
 .card__description {
 	display: none;
 }
@@ -583,27 +534,6 @@ footer {
 	font-family: var(--font-body);
 }
 
-.shop-form__categories {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 12px;
-}
-
-.shop-form > button[type="button"] {
-	margin: 0 8px 24px 0;
-	padding: 4px 8px;
-	border: 1px solid var(--text);
-	border-radius: 24px;
-	background-color: var(--text);
-	color: var(--bg);
-	cursor: pointer;
-}
-
-.shop-form > button[type="button"]:disabled {
-	opacity: 0.5;
-	cursor: not-allowed;
-}
-
 .shop-form__error {
 	margin: 0;
 	color: var(--button-bg);
@@ -639,20 +569,6 @@ footer {
 	color: var(--button-bg);
 }
 
-/* Modification de crèmerie */
-
-.edit-shop__delete {
-	max-width: 350px;
-	width: 90%;
-	margin: 24px auto 32px;
-	text-align: center;
-	padding: 24px;
-}
-
-.edit-shop__delete h2 {
-	color: var(--button-bg);
-}
-
 /* Détails d'une crèmerie */
 
 .shop-photos {
@@ -674,13 +590,6 @@ footer {
 
 .shop-photos figure {
 	margin: 0;
-}
-
-.shop-photos figcaption {
-	margin-top: 8px;
-	font-size: 12px;
-	color: var(--card-text-muted);
-	line-height: 1.5;
 }
 
 .shop-photos li {
@@ -717,7 +626,7 @@ article.shops-page {
 .shop-header {
 	display: flex;
 	justify-content: space-between;
-	align-items: center;
+	align-items: flex-start;
 	gap: 24px;
 	padding-bottom: 24px;
 	border-bottom: 1px solid var(--card-border);
@@ -768,17 +677,6 @@ article.shops-page {
 	width: 24px;
 	height: 24px;
 	flex-shrink: 0;
-}
-
-.shop-location address {
-	margin: 0;
-	font-size: 14px;
-	color: var(--card-text-muted);
-}
-
-.shop-header__info .card__categories {
-	margin: 12px 0 0;
-	padding: 0;
 }
 
 .shop-description {
@@ -850,11 +748,6 @@ article.shops-page,
 	color: var(--card-text-muted);
 }
 
-.review-card > p {
-	margin-top: 0;
-	margin-bottom: 12px;
-}
-
 .review-card__rating {
 	display: inline-block;
 	background-color: var(--card-badge-bg);
@@ -864,11 +757,6 @@ article.shops-page,
 	padding: 4px 10px;
 	border-radius: 20px;
 	margin: 0;
-}
-
-.review-button {
-	display: inline-block;
-	text-decoration: none;
 }
 
 .reviews-average {
@@ -893,10 +781,6 @@ article.shops-page,
 
 .review-form .shop-form__field {
 	margin-bottom: 12px;
-}
-
-.review-form .shop-form__submit {
-	margin-top: 0;
 }
 
 .review-star {
@@ -1000,21 +884,24 @@ a.button-blue {
 	color: var(--button-text);
 }
 
-.shop-delete-action {
+.shop-management {
 	display: flex;
-	justify-content: flex-end;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 16px;
 	max-width: 1100px;
 	margin: 16px auto 32px;
 }
 
-.shop-delete-action a {
+.shop-management a {
 	text-decoration: none;
 }
 
 /* GESTION DES PRODUITS */
 
 .shop-products {
-    margin-top: 32px;
+	margin-top: 32px;
 }
 
 /* En-tête */
@@ -1306,10 +1193,6 @@ a.button-blue {
 	justify-content: center;
 }
 
-live-search {
-	display: contents;
-}
-
 .cart-message {
 	position: fixed;
 	top: 50%;
@@ -1376,7 +1259,115 @@ live-search {
 	color: var(--button-bg);
 }
 
-/* ----------------------- */
+/* CONFIRMATION DE COMMANDE */
+
+.order-confirmation {
+	width: 90%;
+	max-width: 600px;
+	margin: 64px auto;
+	padding: 40px 24px;
+	border-radius: 8px;
+	box-shadow: var(--box-shadow);
+	text-align: center;
+}
+
+.order-confirmation__icon {
+	width: 72px;
+	height: 72px;
+	margin: 0 auto 24px;
+	background-color: var(--text);
+	mask: url("../images/icons/check-circle.svg") center / contain no-repeat;
+}
+
+.order-confirmation h1 {
+	margin: 0 0 24px;
+}
+
+.order-confirmation__number {
+	font-family: var(--font-heading);
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--button-bg);
+	overflow-wrap: anywhere;
+}
+
+.order-confirmation__actions {
+	margin-top: 32px;
+}
+
+.order-confirmation__link {
+	color: var(--text);
+	font-weight: 700;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.order-confirmation__link:hover {
+	text-decoration: underline;
+}
+
+.order-confirmation__actions .button-blue:hover {
+	background-color: var(--bg);
+	color: var(--text);
+	box-shadow: inset 0 0 0 1px var(--text);
+}
+
+/* Favourites */
+
+.card__favorite {
+	position: absolute;
+	bottom: 4px;
+	right: 8px;
+}
+
+.card__favorite img {
+	width: 24px;
+	height: 24px;
+}
+
+.toast {
+	position: fixed;
+	right: 24px;
+	bottom: 24px;
+	z-index: 1000;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	max-width: calc(100% - 48px);
+	padding: 14px 22px 14px 18px;
+	background-color: var(--card-bg);
+	color: var(--card-title);
+	border: 1px solid var(--card-border);
+	border-left: 6px solid var(--accent);
+	border-radius: 12px;
+	box-shadow: 0 8px 24px var(--card-shadow);
+	font-family: var(--font-heading);
+	font-size: 1rem;
+	font-weight: 700;
+	opacity: 0;
+	transform: translateY(20px);
+	transition: opacity 0.3s ease, transform 0.3s ease;
+	pointer-events: none;
+}
+
+.toast::before {
+	content: "♥";
+	color: var(--card-rating);
+	font-size: 1.25rem;
+}
+
+.toast--visible {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.toast--error {
+	border-left-color: var(--button-bg);
+}
+
+.toast--error::before {
+	content: "!";
+}
 
 /* Tablet and mobile */
 @media (max-width: 768px) {
@@ -1444,10 +1435,6 @@ live-search {
 		text-align: center;
 	}
 
-	.shop-form__categories {
-		grid-template-columns: repeat(2, 1fr);
-	}
-
 	.shop-photos {
 		grid-template-columns: 1fr;
 	}
@@ -1495,12 +1482,6 @@ live-search {
 	}
 }
 
-@media (max-width: 400px) {
-	.shop-form__categories {
-		grid-template-columns: 1fr;
-	}
-}
-
 @container (max-width: 760px) {
 	.card-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1512,55 +1493,6 @@ live-search {
 		grid-template-columns: 1fr;
 		gap: 4px;
 	}
-}
-
-.card__favorite {
-	margin: 0 16px;
-}
-
-
-.toast {
-	position: fixed;
-	right: 24px;
-	bottom: 24px;
-	z-index: 1000;
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	max-width: calc(100% - 48px);
-	padding: 14px 22px 14px 18px;
-	background-color: var(--card-bg);
-	color: var(--card-title);
-	border: 1px solid var(--card-border);
-	border-left: 6px solid var(--accent);
-	border-radius: 12px;
-	box-shadow: 0 8px 24px var(--card-shadow);
-	font-family: var(--font-heading);
-	font-size: 1rem;
-	font-weight: 700;
-	opacity: 0;
-	transform: translateY(20px);
-	transition: opacity 0.3s ease, transform 0.3s ease;
-	pointer-events: none;
-}
-
-.toast::before {
-	content: "♥";
-	color: var(--card-rating);
-	font-size: 1.25rem;
-}
-
-.toast--visible {
-	opacity: 1;
-	transform: translateY(0);
-}
-
-.toast--error {
-	border-left-color: var(--button-bg);
-}
-
-.toast--error::before {
-	content: "!";
 }
 
 @media (max-width: 768px) {
@@ -1576,8 +1508,4 @@ live-search {
 	.toast {
 		transition: none;
 	}
-}
-
-#reviews {
-	margin-bottom: 48px;
 }

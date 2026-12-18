@@ -45,9 +45,6 @@ Route::post('/favorites', 'FavoriteController@store');
 Route::post('/favorites/delete', 'FavoriteController@delete');
 Route::get('/shops/favorites', 'FavoriteController@index');
 
-Route::get('/reviews/create', 'ReviewController@create');
-Route::post('/reviews', 'ReviewController@store');
-
 Route::post('/api/cities', 'CityController@index');
 Route::get('/api/shops', 'HomeController@search');
 
@@ -56,6 +53,7 @@ Route::post('/cart/add', 'CartController@add');
 Route::post('/cart/update', 'CartController@update');
 Route::post('/cart/delete', 'CartController@delete');
 Route::post('/cart/confirm', 'CartController@confirm');
+Route::get('/cart/confirmation', 'CartController@confirmation');
 
 Route::post('/reviews', 'ReviewController@store');
 Route::post('/reviews/delete', 'ReviewController@delete');
