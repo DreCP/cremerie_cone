@@ -101,7 +101,7 @@ CREATE TABLE `favorites` (
 
 LOCK TABLES `favorites` WRITE;
 /*!40000 ALTER TABLE `favorites` DISABLE KEYS */;
-INSERT INTO `favorites` VALUES (1,2,'2026-12-10 18:33:41'),(5,2,'2026-12-10 18:33:14');
+INSERT INTO `favorites` VALUES (1,2,'2026-12-17 22:55:14'),(5,2,'2026-12-17 23:03:29');
 /*!40000 ALTER TABLE `favorites` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -132,6 +132,7 @@ CREATE TABLE `order_items` (
 
 LOCK TABLES `order_items` WRITE;
 /*!40000 ALTER TABLE `order_items` DISABLE KEYS */;
+INSERT INTO `order_items` VALUES (1,3,7,3.50),(1,4,3,5.50),(1,5,7,10.00),(1,7,4,2.00),(2,6,2,4.50),(3,5,1,10.00),(4,3,1,3.50),(4,4,2,5.50),(4,5,1,10.00),(4,7,1,2.00),(5,6,1,4.50),(6,7,1,2.00),(7,7,1,2.00),(8,3,1,3.50),(8,4,2,5.50),(8,5,2,10.00),(8,7,1,2.00),(9,6,5,4.50),(10,3,1,3.50),(10,4,1,5.50),(10,5,1,10.00),(10,7,1,2.00),(11,6,1,4.50),(12,6,1,4.50),(13,6,2,4.50),(14,3,1,3.50),(14,4,1,5.50),(14,7,1,2.00),(15,3,1,3.50),(15,5,1,10.00),(15,7,1,2.00),(16,3,1,3.50),(16,7,1,2.00);
 /*!40000 ALTER TABLE `order_items` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -152,7 +153,7 @@ CREATE TABLE `orders` (
   UNIQUE KEY `order_number` (`order_number`),
   KEY `user_id` (`user_id`),
   CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -161,6 +162,7 @@ CREATE TABLE `orders` (
 
 LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
+INSERT INTO `orders` VALUES (1,1,'CONE-75c6a17f02da4bdc','payee','2026-12-15 20:34:50'),(2,1,'CONE-d5555194d54bdb9d','payee','2026-12-15 20:34:50'),(3,1,'CONE-6cb73169729f0af1','payee','2026-12-15 20:42:04'),(4,1,'CONE-451b9dcae3225b39','payee','2026-12-15 20:45:59'),(5,1,'CONE-a5ffe676b7dbc1cd','payee','2026-12-15 20:45:59'),(6,1,'CONE-0cd7a3935f07287d','payee','2026-12-15 20:46:27'),(7,1,'CONE-b481de1c86848d85','payee','2026-12-15 20:48:42'),(8,1,'CONE-b4a6577780','payee','2026-12-16 14:51:01'),(9,1,'CONE-4c4b708896','payee','2026-12-17 22:27:55'),(10,1,'CONE-13623c7eb2','payee','2026-12-17 23:04:42'),(11,1,'CONE-102a00cfcc','payee','2026-12-17 23:04:42'),(12,1,'CONE-7d386c9abb','payee','2026-12-18 00:03:32'),(13,1,'CONE-9e631bc0ee','payee','2026-12-18 00:04:19'),(14,1,'CONE-81dee3ddf4','payee','2026-12-18 00:04:19'),(15,1,'CONE-b9f9e72443','payee','2026-12-18 00:09:03'),(16,1,'CONE-d7ed3bc15f','payee','2026-12-18 00:10:30');
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -181,7 +183,7 @@ CREATE TABLE `products` (
   KEY `shop_id` (`shop_id`),
   CONSTRAINT `products_ibfk_1` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`),
   CONSTRAINT `products_chk_1` CHECK ((`price` >= 0))
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -190,7 +192,7 @@ CREATE TABLE `products` (
 
 LOCK TABLES `products` WRITE;
 /*!40000 ALTER TABLE `products` DISABLE KEYS */;
-INSERT INTO `products` VALUES (1,2,'Crème Açaí',10.00,0),(2,2,'Açaí Bowl',10.00,0),(3,2,'Açaí Cone',3.50,1),(4,2,'Coupe Glacée au Açaí',5.50,1),(5,2,'AÇAÍ Bowl',10.00,1),(6,6,'Coupe Glacée au Chocolat',4.50,1);
+INSERT INTO `products` VALUES (1,2,'Crème Açaí',10.00,0),(2,2,'Açaí Bowl',10.00,0),(3,2,'Açaí Cone',3.50,1),(4,2,'Coupe Glacée au Açaí',5.50,1),(5,2,'AÇAÍ Bowl',10.00,1),(6,6,'Coupe Glacée au Chocolat',4.50,1),(7,2,'Cone Vanilla',2.00,1);
 /*!40000 ALTER TABLE `products` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -248,6 +250,7 @@ CREATE TABLE `reviews` (
 
 LOCK TABLES `reviews` WRITE;
 /*!40000 ALTER TABLE `reviews` DISABLE KEYS */;
+INSERT INTO `reviews` VALUES (1,2,4,'Bon!','2026-12-17 19:35:44'),(1,4,5,'Très bon!','2026-12-17 22:06:41'),(1,5,5,'Très bon l\'açaí bowl!','2026-12-17 21:53:00');
 /*!40000 ALTER TABLE `reviews` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -360,4 +363,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-10 21:49:41
+-- Dump completed on 2026-12-18  0:19:10
