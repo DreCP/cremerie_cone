@@ -306,7 +306,7 @@ class ShopController{
     ]);
   }
 
-  public function show($data = [], $error = null){
+    public function show($data = [], $error = null){
 
     if(!isset($data['id']) || !is_scalar($data['id'])){
         return View::redirect('');

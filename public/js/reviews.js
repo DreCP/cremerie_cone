@@ -1,6 +1,3 @@
-/**
- * Point d'entrée principal.
- */
 function main() {
   document.addEventListener("submit", submitReview);
 }

@@ -1,6 +1,9 @@
 {{ include('layouts/header.php', {'title': 'Accueil'}) }}
 
-<live-search class="main-grid">
+<script type="module" src="{{asset}}/js/live-search.js"></script>
+<script type="module" src="{{asset}}/js/favorite.js"></script>
+
+<live-search class="main-grid" data-base="{{base}}" data-asset="{{asset}}">
 
   <h1 class="page-title">Trouver une crèmerie</h1>
 
@@ -95,6 +98,32 @@
                 </a>
 
               </h2>
+
+        
+            {% if not guest %}
+
+                {% set isFavorite = (shop.id * 1) in favoriteIds %}
+
+                <favorite-toggle class="card__favorite">
+                  <form method="post"
+                        action="{{base}}/favorites{% if isFavorite %}/delete{% endif %}">
+
+                    <input type="hidden" name="shop_id" value="{{shop.id}}">
+
+                    <button class="favorite-button"
+                            type="submit"
+                            title="{% if isFavorite %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}"
+                            aria-label="{% if isFavorite %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}">
+
+                      <img src="{{asset}}/images/icons/heart-{% if isFavorite %}filled{% else %}outline{% endif %}.svg"
+                           alt="">
+
+                    </button>
+
+                  </form>
+                </favorite-toggle>
+
+              {% endif %}
 
               <p class="card__address">
                 {{shop.address}}<br>

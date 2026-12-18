@@ -48,10 +48,19 @@
                 {{shop.address}}, {{shop.city_name}}
               </p>
 
-              <form method="post" action="{{base}}/favorites/delete">
+              <form class="card__favorite" method="post" action="{{base}}/favorites/delete">
 
                 <input type="hidden" name="shop_id" value="{{shop.id}}">
                 <input type="hidden" name="from" value="favorites">
+
+                <button class="favorite-button"
+                        type="submit"
+                        title="Retirer des favoris"
+                        aria-label="Retirer {{shop.name}} des favoris">
+
+                  <img src="{{asset}}/images/icons/heart-filled.svg" alt="">
+
+                </button>
 
               </form>
 

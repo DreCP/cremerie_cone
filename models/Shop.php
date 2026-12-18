@@ -269,6 +269,6 @@ class Shop extends CRUD{
     // c) exécution
     $stmt = $this->prepare($sql);
     $stmt->execute($params);
-    return $stmt->fetchAll();
+       return $stmt->fetchAll(\PDO::FETCH_ASSOC);
   }
 }

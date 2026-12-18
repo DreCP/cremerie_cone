@@ -26,6 +26,11 @@ main();
 async function showCities(provinceID, citySelect, cityOptions, selectedCityID = "") {
     citySelect.replaceChildren(citySelect.options[0]);
     if (provinceID === "") {
+        // Sur l'accueil, « Toutes les provinces » affiche toutes les villes
+        if (citySelect.dataset.allCities !== undefined) {
+            citySelect.append(...cityOptions);
+            citySelect.value = selectedCityID;
+        }
         return;
     }
 

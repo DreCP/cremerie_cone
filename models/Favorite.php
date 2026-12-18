@@ -56,4 +56,13 @@ class Favorite extends CRUD{
         $stmt->execute();
         return $stmt->fetchAll();
     }
+    
+    // Identifiants des crèmeries mises en favori par l'utilisateur
+    public function selectShopIdsByUser($userId):array{
+        $sql = "SELECT shop_id FROM favorites WHERE user_id = :user_id";
+        $stmt = $this->prepare($sql);
+        $stmt->bindValue(':user_id', $userId);
+        $stmt->execute();
+        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+    }
 }
