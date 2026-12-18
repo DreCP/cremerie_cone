@@ -22,7 +22,7 @@ crèmeries et leurs produits.
 
 ## Liens
 
-- Site Web : https://cremerie.e2596010.webdevmaisonneuve.ca/
+- Site Web : https://cremerie.e2595667.webdevmaisonneuve.ca/
 - Dépôt GitHub : https://github.com/DreCP/cremerie_cone
 
 ## Technologies utilisées
